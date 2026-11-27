@@ -44,11 +44,10 @@ internal sealed class WindowsDesktop : IDesktop, IDisposable
         return await Task.WhenAny(task, Task.Delay(3000)) == task ? await task : default;
     }
 
-    public Task<FieldInfo?> FocusedFieldAsync()
-    {
-        var foreground = ForegroundApp;
-        return Automate(() => Describe(AutomationElement.FocusedElement, foreground?.ProcessName ?? ""));
-    }
+    public Task<FieldInfo?> FocusedFieldAsync() => DescribeFocusedElementAsync(ForegroundApp?.ProcessName ?? "");
+
+    internal Task<FieldInfo?> DescribeFocusedElementAsync(string processName) =>
+        Automate(() => Describe(AutomationElement.FocusedElement, processName));
 
     private static FieldInfo? Describe(AutomationElement? element, string processName)
     {
@@ -61,9 +60,12 @@ internal sealed class WindowsDesktop : IDesktop, IDisposable
         var value = element.TryGetCurrentPattern(ValuePattern.Pattern, out var v) ? (ValuePattern)v : null;
         var readOnly = value?.Current.IsReadOnly == true;
         var isDocument = current.ControlType == ControlType.Document;
-        // Notepad is a document control but holds only plain text.
+        // Multi-line Windows text boxes and Notepad report themselves as documents but hold only plain text.
+        var className = current.ClassName ?? "";
+        var plainEditControl = (className.Equals("Edit", StringComparison.OrdinalIgnoreCase)
+            || className.StartsWith("WindowsForms10.EDIT.", StringComparison.OrdinalIgnoreCase));
         var plain = !readOnly && (current.ControlType == ControlType.Edit
-            || (isDocument && processName.Equals("notepad", StringComparison.OrdinalIgnoreCase)));
+            || (isDocument && (plainEditControl || processName.Equals("notepad", StringComparison.OrdinalIgnoreCase))));
         var rich = !plain && !readOnly && isDocument && text != null;
 
         bool? hasSelection = null;

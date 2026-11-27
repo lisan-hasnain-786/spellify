@@ -18,19 +18,52 @@ public class EndToEndTests
 {
     private const ushort Return = 0x0D, Escape = 0x1B;
 
+    /// <summary>Records how UI Automation describes a text box, for diagnosing failures.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TextBoxesAreRecognisedAsPlainFields(bool multiline)
+    {
+        using var scene = new Scene("some text", multiline: multiline, startSpellify: false);
+        scene.Focus();
+        var element = AutomationElement.FocusedElement.Current;
+        var description = $"type {element.ControlType.ProgrammaticName}, class {element.ClassName}";
+        using var desktop = new DesktopOnStaThread();
+        var field = desktop.FocusedField();
+        Assert.True(field is { IsPlainField: true, Text: "some text" }, $"{description}; {field}");
+    }
+
+    private sealed class DesktopOnStaThread : IDisposable
+    {
+        public Spellify.Core.FieldInfo? FocusedField()
+        {
+            Spellify.Core.FieldInfo? result = null;
+            Sta.Run(() =>
+            {
+                using var desktop = new WindowsDesktop();
+                var task = desktop.DescribeFocusedElementAsync("test");
+                while (!task.IsCompleted) { Application.DoEvents(); Thread.Sleep(10); }
+                result = task.Result;
+            });
+            return result;
+        }
+
+        public void Dispose() { }
+    }
+
     private sealed class Scene : IDisposable
     {
         private readonly Thread _thread;
-        private readonly Process _spellify;
+        private readonly Process? _spellify;
         private Form _form = null!;
         private TextBox _box = null!;
 
-        public Scene(string text, bool password = false)
+        public Scene(string text, bool password = false, bool? multiline = null, bool startSpellify = true)
         {
             var ready = new ManualResetEventSlim();
             _thread = new Thread(() =>
             {
-                _box = new TextBox { Dock = DockStyle.Fill, Multiline = !password, UseSystemPasswordChar = password, Text = text };
+                _box = new TextBox { Dock = DockStyle.Fill, Multiline = multiline ?? !password, UseSystemPasswordChar = password, Text = text };
                 _form = new Form { Text = "Spellify test editor", Width = 500, Height = 300, StartPosition = FormStartPosition.CenterScreen };
                 _form.Controls.Add(_box);
                 _form.Shown += (_, _) => ready.Set();
@@ -40,6 +73,7 @@ public class EndToEndTests
             _thread.Start();
             Assert.True(ready.Wait(10_000), "test editor did not open");
 
+            if (!startSpellify) return;
             var executable = Path.Combine(AppContext.BaseDirectory, "Spellify.exe");
             _spellify = Process.Start(new ProcessStartInfo(executable) { UseShellExecute = false })!;
             Thread.Sleep(4000);
@@ -76,15 +110,19 @@ public class EndToEndTests
             {
                 var window = Native.GetForegroundWindow();
                 Native.GetWindowThreadProcessId(window, out var id);
-                if (id == _spellify.Id && window != IntPtr.Zero)
+                if (id == _spellify!.Id && window != IntPtr.Zero)
                 {
                     var element = AutomationElement.FromHandle(window);
                     if (element.Current.Name.Contains(title)) return element;
                 }
                 Thread.Sleep(200);
             }
-            var front = AutomationElement.FromHandle(Native.GetForegroundWindow()).Current.Name;
-            Assert.Fail($"No Spellify window titled '{title}'. In front: '{front}'. Spellify exited: {_spellify.HasExited}");
+            var front = AutomationElement.FromHandle(Native.GetForegroundWindow());
+            var words = front.FindAll(TreeScope.Descendants, Condition.TrueCondition)
+                .Cast<AutomationElement>().Select(item => item.Current.Name);
+            var focused = _form.Invoke(() => $"{_box.Focused}, selection {_box.SelectionStart}+{_box.SelectionLength}");
+            Assert.Fail($"No Spellify window titled '{title}'. In front: '{front.Current.Name}' saying: " +
+                        $"{string.Join(" | ", words)}. Text box focused: {focused}. Spellify exited: {_spellify!.HasExited}");
             return null!;
         }
 
@@ -96,7 +134,7 @@ public class EndToEndTests
 
         public void Dispose()
         {
-            try { _spellify.Kill(); _spellify.WaitForExit(5000); }
+            try { _spellify?.Kill(); _spellify?.WaitForExit(5000); }
             catch (InvalidOperationException) { }
             _form.Invoke(_form.Close);
             _thread.Join(5000);
