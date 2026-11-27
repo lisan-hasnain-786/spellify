@@ -1,0 +1,173 @@
+# Spellify
+
+A spelling, grammar and word-choice checker that only appears when you ask for it. Put the cursor in a text field, press the shortcut, review the suggestions in a window, then Accept or cancel. Nothing watches your typing and nothing pops up on its own.
+
+| | Mac | Windows |
+|---|---|---|
+| Lives in | Menu bar | System tray (notification area) |
+| Shortcut | Option+S | Control+Shift+S |
+| Spelling | macOS spell checker | Windows spell checker |
+| Grammar and confused words | Built-in rules, plus macOS grammar checking | Built-in rules |
+| Whole-text rewrites | Apple's on-device model, where available | Not available |
+
+## Privacy
+
+- Your text is checked on your own computer. Spellify makes no network connections.
+- Password fields are never read.
+- Text is read only when you press the shortcut. It is not saved or logged.
+- When Spellify has to use the clipboard, it puts your previous clipboard contents back.
+
+## Mac
+
+### Requirements
+
+- macOS 14 or later.
+- Xcode or its command line tools, with Swift 5.10 or later, to build. Tested with Xcode 27.2 on macOS 27.2.
+- The on-device rewrites also need an Xcode that includes Apple's Foundation Models framework (Xcode 26 or later), and macOS 26 or later with Apple Intelligence switched on. Everything else works without them.
+
+### Install
+
+In Terminal, from the folder containing this file:
+
+```bash
+./mac/install.sh
+```
+
+This builds the app, copies it to your Applications folder and opens it. To build without installing, run `./mac/build.sh`; the app is then in `mac/dist`.
+
+The build is signed with the first code signing identity in your keychain, if you have one. This lets macOS remember the Accessibility permission when you rebuild. Without one, the app is signed ad hoc, and you may need to remove Spellify from the Accessibility list and add it again after each rebuild.
+
+### Permission
+
+Spellify needs **Accessibility** access to read the focused text field and to put corrections into it.
+
+1. Open System Settings, then Privacy & Security, then Accessibility.
+2. Switch on **Spellify**.
+
+macOS asks for this the first time Spellify opens. The Spellify menu also has "Allow Accessibility Access…" until it is granted.
+
+### Use
+
+1. Click into any text field. To check only part of the text, select that part.
+2. Press **Option+S**.
+3. The window opens with the focus on the **Suggestions** list. Move through it with the up and down arrows.
+4. To pick a different suggestion, or to leave a word alone, Tab to **Replace with**, press Space and choose.
+5. Press **Return** to Accept, or **Escape** to cancel. Cancelling changes nothing.
+
+| Key | Action |
+|---|---|
+| Return | Accept. On a focused button, presses that button. In the corrected text, types a new line. |
+| Command+Return | Accept from anywhere in the window |
+| Escape | Cancel |
+| Tab, Shift+Tab | Move between controls |
+| Command+D | Add the selected word to your list |
+| Command+L | Open your word list |
+| Command+Shift+C | Copy the corrected text |
+
+The **Corrected text** box can be edited before you accept. Changing a suggestion or the version rebuilds that box and discards your typing.
+
+The **Version** pop-up switches the corrected text between your suggestion choices, the original, and, when the on-device model is available, an AI proofread and a clearer wording. These arrive a few seconds after the window opens and VoiceOver announces them. They are never applied unless you choose one and accept. Check them carefully: the model can change your meaning. Turn them off with "On-Device AI Rewrites" in the Spellify menu.
+
+The menu bar item also has "My Word List…", "Open at Login" and "Quit Spellify".
+
+Note: while Spellify is running, Option+S no longer types "ß".
+
+## Windows
+
+### Requirements
+
+- Windows 10 or 11, 64-bit.
+- An installed Windows language with spell checking (English is included on English systems).
+
+### Install
+
+Option 1, download the built app:
+
+1. Sign in to GitHub and open this repository's **Actions** tab.
+2. Open the latest successful run of the **Windows** workflow.
+3. Under Artifacts, download **Spellify-windows-x64** and extract `Spellify.exe`.
+4. Move it somewhere permanent, then run it.
+
+The app is not code signed, so Windows SmartScreen may warn you the first time. Choose "More info", then "Run anyway", if you trust this build. GitHub deletes workflow artifacts after a retention period (90 days by default); run the workflow again to get a new one.
+
+Option 2, build it yourself with the [.NET 10 SDK](https://dotnet.microsoft.com/download):
+
+```bash
+dotnet publish windows/Spellify.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o windows/dist
+```
+
+### Permission
+
+No permission prompt is needed. Windows does not let an ordinary app type into an app that is running as administrator, so corrections cannot be applied there.
+
+### Use
+
+1. Click into a text field. To check only part of the text, select that part. In word processors and other document editors, you must select the text first.
+2. Press **Control+Shift+S**.
+3. The window opens with the focus on the **Suggestions** list. Move through it with the arrow keys.
+4. To pick a different suggestion, or to leave a word alone, Tab to **Replace with** and use the arrow keys.
+5. Press **Enter** to Accept, or **Escape** to cancel.
+
+| Key | Action |
+|---|---|
+| Enter | Accept. On a focused button, presses that button. In the corrected text, types a new line. |
+| Control+Enter | Accept from anywhere in the window |
+| Escape | Cancel |
+| Alt+C | Corrected text |
+| Alt+S | Suggestions list |
+| Alt+R | Replace with |
+| Alt+D | Add the selected word to your list |
+| Alt+M | Open your word list |
+| Alt+P | Copy the corrected text |
+| Alt+A | Accept |
+
+To reach the tray icon from the keyboard, press Windows+B, use the arrow keys to find **Spellify**, then press Shift+F10 or the Applications key. The menu has "My word list", "Start with Windows" and "Exit".
+
+Note: Control+Shift+S is "Save As" in many programs. While Spellify is running it takes that shortcut.
+
+## Your word list
+
+The request for this app included "add a list". Spellify reads that as two things:
+
+- A **list of suggestions** in the window, one row for each problem found.
+- A **personal word list**. "Add to my list" stops a word being flagged. "My word list" lets you view, add and remove words.
+
+It is a plain text file, one word per line:
+
+- Mac: `~/Library/Application Support/Spellify/words.txt`
+- Windows: `%APPDATA%\Spellify\words.txt`
+
+## Limitations
+
+- The grammar rules catch common mistakes, such as "their", "there" and "they're", "your" and "you're", "could of", verb agreement, repeated words, "a" and "an", and punctuation. They are not a full grammar parser. They will miss some mistakes and can occasionally suggest a change that is wrong, so read the suggestions before accepting.
+- The rules are written for English.
+- Spellify does not change text in terminal windows, because a replacement could run as a command.
+- Some apps do not share their text with accessibility tools. Select the text first. If Spellify still finds nothing, it cannot work in that field.
+- Up to 20,000 characters are checked at a time.
+- Formatting: on Mac, Spellify changes only the words that differ where the app allows it. Where it has to paste, and always on Windows, the replaced text is pasted as plain text, so bold, links and similar formatting inside it can be lost. In rich editors, select a small part.
+- Undo in the target app may need one step for each change.
+
+## Development
+
+- `shared/rules.json` holds the grammar rules used by both apps.
+- `shared/test-cases.json` holds sentences and their expected corrections. Both test suites run them. Add a case whenever you change a rule, including a correct sentence that must stay unchanged.
+
+Mac tests:
+
+```bash
+swift test --package-path mac
+```
+
+After building, this checks the app bundle's rules, correction, menu and shortcut registration, without reading any other app:
+
+```bash
+mac/dist/Spellify.app/Contents/MacOS/Spellify --self-test
+```
+
+Windows tests (on Windows, in an interactive desktop session, because some tests press real keys):
+
+```bash
+dotnet test windows/Spellify.Tests
+```
+
+GitHub Actions builds and tests the Windows app on each push that changes it. The Mac tests run on your own Mac.

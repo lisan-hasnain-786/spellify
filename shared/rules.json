@@ -1,0 +1,1438 @@
+{
+ "version": 1,
+ "rules": [
+  {
+   "id": "modal-of",
+   "category": "Grammar",
+   "message": "Use “have” after could, should, would, must or might.",
+   "pattern": "(?<!\\bthe )\\b(could|should|would|must|might|couldn't|shouldn't|wouldn't) of\\b(?! course)",
+   "replacements": [
+    "$1 have"
+   ]
+  },
+  {
+   "id": "your-youre",
+   "category": "Word choice",
+   "message": "“you're” is short for “you are”.",
+   "pattern": "\\byour(?= +(?:welcome|the|a|an|gonna|not|going to|doing (?:great|well|good)|so (?:kind|sweet|nice|good|funny|great))\\b)",
+   "replacements": [
+    "you're"
+   ]
+  },
+  {
+   "id": "your-youre-end",
+   "category": "Word choice",
+   "message": "“you're” is short for “you are”.",
+   "pattern": "\\byour(?= +(?:right|wrong)(?:[.,!?]|$))",
+   "replacements": [
+    "you're"
+   ]
+  },
+  {
+   "id": "youre-your",
+   "category": "Word choice",
+   "message": "“your” shows that something belongs to you.",
+   "pattern": "\\byou're(?= +(?:own|message|name|phone|email|car|house|order|account|password|reply|response|feedback)\\b)",
+   "replacements": [
+    "your"
+   ]
+  },
+  {
+   "id": "its-it-is",
+   "category": "Word choice",
+   "message": "“it's” is short for “it is” or “it has”.",
+   "pattern": "\\bits(?= +(?:a|an|the|not|been|going to|time to|important to|ok|okay|just|me)\\b)",
+   "replacements": [
+    "it's"
+   ]
+  },
+  {
+   "id": "its-it-is-adj",
+   "category": "Word choice",
+   "message": "“it's” is short for “it is”.",
+   "pattern": "\\bits(?= +(?:(?:so|very|really|too) +)?(?:good|nice|great|fine|true|late|early|hard|easy|hot|cold)(?:[.,!?]|$| to\\b))",
+   "replacements": [
+    "it's"
+   ]
+  },
+  {
+   "id": "it-is-its",
+   "category": "Word choice",
+   "message": "“its” shows that something belongs to it.",
+   "pattern": "\\bit's(?= +(?:own|name|contents|features|purpose|owner|colou?r|size)\\b)",
+   "replacements": [
+    "its"
+   ]
+  },
+  {
+   "id": "their-there",
+   "category": "Word choice",
+   "message": "Use “there” before is, are, was or were.",
+   "pattern": "\\btheir(?= +(?:is|are|was|were|will be|has been|have been)\\b)",
+   "replacements": [
+    "there"
+   ]
+  },
+  {
+   "id": "theyre-there",
+   "category": "Word choice",
+   "message": "Use “there” before is, are, was or were.",
+   "pattern": "\\bthey're(?= +(?:is|are|was|were)\\b)",
+   "replacements": [
+    "there"
+   ]
+  },
+  {
+   "id": "their-theyre",
+   "category": "Word choice",
+   "message": "“they're” is short for “they are”.",
+   "pattern": "\\btheir(?= +(?:not|gonna|going +(?:to|too))\\b)",
+   "replacements": [
+    "they're"
+   ]
+  },
+  {
+   "id": "their-theyre-end",
+   "category": "Word choice",
+   "message": "“they're” is short for “they are”.",
+   "pattern": "\\btheir(?= +(?:here|there)(?:[.,!?]|$))",
+   "replacements": [
+    "they're"
+   ]
+  },
+  {
+   "id": "there-their",
+   "category": "Word choice",
+   "message": "“their” shows that something belongs to them.",
+   "pattern": "(?<!\\bis )(?<!\\bare )(?<!\\bwas )(?<!\\bwere )(?<!\\bbe )(?<!\\bbeen )(?<!\\bisn't )(?<!\\baren't )\\bthere(?= +(?:own|house|car|keys|names|phone|dog|cat|kids|children|parents|lives|heads|hands)\\b)",
+   "replacements": [
+    "their"
+   ]
+  },
+  {
+   "id": "there-theyre",
+   "category": "Word choice",
+   "message": "“they're” is short for “they are”.",
+   "pattern": "(?<!\\bis )(?<!\\bare )(?<!\\bwas )(?<!\\bwere )(?<!\\bbe )(?<!\\bbeen )(?<!\\bisn't )(?<!\\baren't )\\bthere(?= +(?:gonna|not (?:careful|sure|ready|going|coming|happy)|(?:going|coming) +(?:to|too)(?! be\\b))\\b)",
+   "replacements": [
+    "they're"
+   ]
+  },
+  {
+   "id": "too-to",
+   "category": "Word choice",
+   "message": "Use “to” before a verb.",
+   "pattern": "(?<=\\b(?:going|want|wants|wanted|need|needs|have|has|trying|able|like) )too(?= +(?:be|go|do|get|see|make|have|take|come|loose|lose|find|know|say|work|buy|eat|help|play)\\b)",
+   "replacements": [
+    "to"
+   ]
+  },
+  {
+   "id": "loose-lose",
+   "category": "Word choice",
+   "message": "“lose” means to misplace or be beaten; “loose” means not tight.",
+   "pattern": "(?<=\\b(?:to|will|might|could|can|would|should|don't|not|never|going too|want too) )loose(?= +(?:my|your|his|her|their|there|our|the|weight|it|them|a|any)\\b)",
+   "replacements": [
+    "lose"
+   ]
+  },
+  {
+   "id": "loosing",
+   "category": "Word choice",
+   "message": "Did you mean “losing”?",
+   "pattern": "\\bloosing\\b",
+   "replacements": [
+    "losing"
+   ]
+  },
+  {
+   "id": "to-too-quantity",
+   "category": "Word choice",
+   "message": "Use “too” to mean “more than enough”.",
+   "pattern": "(?<=\\b(?:is|was|are|were|way|far|it's|not|eat|ate|spend|spent) )to(?= +(?:much|many|late|early|big|small|hard)\\b)",
+   "replacements": [
+    "too"
+   ]
+  },
+  {
+   "id": "me-to",
+   "category": "Word choice",
+   "message": "Use “too” to mean “also”.",
+   "pattern": "(?<=\\bme )to(?=[.!]|$)",
+   "replacements": [
+    "too"
+   ]
+  },
+  {
+   "id": "then-than",
+   "category": "Word choice",
+   "message": "Use “than” for comparisons.",
+   "pattern": "(?<=\\b(?:better|worse|more|less|bigger|smaller|faster|slower|older|younger|taller|shorter|higher|lower|greater|easier|harder|richer|longer) )then(?= +(?:me|him|her|us|them|i|he|she|the|a|an|that|this|my|your|his|their|our|ever|before|usual|expected)\\b)",
+   "replacements": [
+    "than"
+   ]
+  },
+  {
+   "id": "rather-than",
+   "category": "Word choice",
+   "message": "Use “than” after “rather” or “other”.",
+   "pattern": "(?<=\\b(?:rather|other) )then\\b",
+   "replacements": [
+    "than"
+   ]
+  },
+  {
+   "id": "affect-effect",
+   "category": "Word choice",
+   "message": "“effect” is usually the noun.",
+   "pattern": "(?<=\\b(?:the|an|no|side|positive|negative) )affect(s?)\\b",
+   "replacements": [
+    "effect$1"
+   ]
+  },
+  {
+   "id": "effect-affect",
+   "category": "Word choice",
+   "message": "“affect” is usually the verb.",
+   "pattern": "(?<=\\b(?:will|may|might|can|could|would|not|to) )effect(?= +(?:the|my|your|his|her|our|their|me|us|them|it|how)\\b)",
+   "replacements": [
+    "affect"
+   ]
+  },
+  {
+   "id": "weather-whether",
+   "category": "Word choice",
+   "message": "“whether” introduces a choice; “weather” is rain and sunshine.",
+   "pattern": "(?<!\\bthe )(?<!\\bbad )\\bweather(?= +(?:or not|he|she|they|we|you)\\b)",
+   "replacements": [
+    "whether"
+   ]
+  },
+  {
+   "id": "past-passed",
+   "category": "Word choice",
+   "message": "“passed” is the past tense of “pass”.",
+   "pattern": "(?<=\\b(?:i|he|she|we|they) )past(?= +(?:the|my|his|her|a)\\b)",
+   "replacements": [
+    "passed"
+   ]
+  },
+  {
+   "id": "except-accept",
+   "category": "Word choice",
+   "message": "“accept” means to receive or agree to.",
+   "pattern": "\\bexcept(?= +(?:the|this|my|your|our) +(?:offer|invitation|terms|apology|job|gift)\\b)",
+   "replacements": [
+    "accept"
+   ]
+  },
+  {
+   "id": "whos-whose",
+   "category": "Word choice",
+   "message": "“whose” shows ownership; “who's” means “who is”.",
+   "pattern": "\\bwho's(?= +(?:car|phone|house|idea|turn|fault|name|side)\\b)",
+   "replacements": [
+    "whose"
+   ]
+  },
+  {
+   "id": "whose-whos",
+   "category": "Word choice",
+   "message": "“who's” is short for “who is” or “who has”.",
+   "pattern": "\\bwhose(?= +(?:going|coming|there|ready|been)\\b)",
+   "replacements": [
+    "who's"
+   ]
+  },
+  {
+   "id": "advise-advice",
+   "category": "Word choice",
+   "message": "“advice” is the noun; “advise” is the verb.",
+   "pattern": "(?<=\\b(?:some|any|my|your|his|her|good|great) )advise\\b",
+   "replacements": [
+    "advice"
+   ]
+  },
+  {
+   "id": "advice-advise",
+   "category": "Word choice",
+   "message": "“advise” is the verb; “advice” is the noun.",
+   "pattern": "(?<=\\b(?:to|will|would) )advice(?= +(?:you|him|her|them|us|me)\\b)",
+   "replacements": [
+    "advise"
+   ]
+  },
+  {
+   "id": "less-fewer",
+   "category": "Word choice",
+   "message": "Use “fewer” for things you can count.",
+   "pattern": "\\bless(?= +(?:people|items|things|mistakes|errors|cars|students)\\b)",
+   "replacements": [
+    "fewer"
+   ]
+  },
+  {
+   "id": "suppose-to",
+   "category": "Grammar",
+   "message": "Use “supposed to”.",
+   "pattern": "(?<=\\b(?:am|is|are|was|were|i'm|you're|not|it's) )suppose(?= +to\\b)",
+   "replacements": [
+    "supposed"
+   ]
+  },
+  {
+   "id": "between-you-and-me",
+   "category": "Grammar",
+   "message": "Use “me” after “between”.",
+   "pattern": "\\bbetween you and i\\b",
+   "replacements": [
+    "between you and me"
+   ]
+  },
+  {
+   "id": "phrase-alot",
+   "category": "Word choice",
+   "message": "Did you mean “a lot”?",
+   "pattern": "\\balot\\b",
+   "replacements": [
+    "a lot"
+   ]
+  },
+  {
+   "id": "phrase-aswell",
+   "category": "Word choice",
+   "message": "Did you mean “as well”?",
+   "pattern": "\\baswell\\b",
+   "replacements": [
+    "as well"
+   ]
+  },
+  {
+   "id": "phrase-incase",
+   "category": "Word choice",
+   "message": "Did you mean “in case”?",
+   "pattern": "\\bincase\\b",
+   "replacements": [
+    "in case"
+   ]
+  },
+  {
+   "id": "phrase-infact",
+   "category": "Word choice",
+   "message": "Did you mean “in fact”?",
+   "pattern": "\\binfact\\b",
+   "replacements": [
+    "in fact"
+   ]
+  },
+  {
+   "id": "phrase-atleast",
+   "category": "Word choice",
+   "message": "Did you mean “at least”?",
+   "pattern": "\\batleast\\b",
+   "replacements": [
+    "at least"
+   ]
+  },
+  {
+   "id": "phrase-eachother",
+   "category": "Word choice",
+   "message": "Did you mean “each other”?",
+   "pattern": "\\beachother\\b",
+   "replacements": [
+    "each other"
+   ]
+  },
+  {
+   "id": "phrase-noone",
+   "category": "Word choice",
+   "message": "Did you mean “no one”?",
+   "pattern": "\\bnoone\\b",
+   "replacements": [
+    "no one"
+   ]
+  },
+  {
+   "id": "phrase-irregardless",
+   "category": "Word choice",
+   "message": "Did you mean “regardless”?",
+   "pattern": "\\birregardless\\b",
+   "replacements": [
+    "regardless"
+   ]
+  },
+  {
+   "id": "phrase-supposably",
+   "category": "Word choice",
+   "message": "Did you mean “supposedly”?",
+   "pattern": "\\bsupposably\\b",
+   "replacements": [
+    "supposedly"
+   ]
+  },
+  {
+   "id": "phrase-now-a-days",
+   "category": "Word choice",
+   "message": "Did you mean “nowadays”?",
+   "pattern": "\\bnow a days\\b",
+   "replacements": [
+    "nowadays"
+   ]
+  },
+  {
+   "id": "phrase-per-say",
+   "category": "Word choice",
+   "message": "Did you mean “per se”?",
+   "pattern": "\\bper say\\b",
+   "replacements": [
+    "per se"
+   ]
+  },
+  {
+   "id": "phrase-free-reign",
+   "category": "Word choice",
+   "message": "Did you mean “free rein”?",
+   "pattern": "\\bfree reign\\b",
+   "replacements": [
+    "free rein"
+   ]
+  },
+  {
+   "id": "phrase-sneak-peak",
+   "category": "Word choice",
+   "message": "Did you mean “sneak peek”?",
+   "pattern": "\\bsneak peak\\b",
+   "replacements": [
+    "sneak peek"
+   ]
+  },
+  {
+   "id": "phrase-baited-breath",
+   "category": "Word choice",
+   "message": "Did you mean “bated breath”?",
+   "pattern": "\\bbaited breath\\b",
+   "replacements": [
+    "bated breath"
+   ]
+  },
+  {
+   "id": "phrase-deep-seeded",
+   "category": "Word choice",
+   "message": "Did you mean “deep-seated”?",
+   "pattern": "\\bdeep seeded\\b",
+   "replacements": [
+    "deep-seated"
+   ]
+  },
+  {
+   "id": "phrase-one-in-the-same",
+   "category": "Word choice",
+   "message": "Did you mean “one and the same”?",
+   "pattern": "\\bone in the same\\b",
+   "replacements": [
+    "one and the same"
+   ]
+  },
+  {
+   "id": "phrase-case-and-point",
+   "category": "Word choice",
+   "message": "Did you mean “case in point”?",
+   "pattern": "\\bcase and point\\b",
+   "replacements": [
+    "case in point"
+   ]
+  },
+  {
+   "id": "phrase-mute-point",
+   "category": "Word choice",
+   "message": "Did you mean “moot point”?",
+   "pattern": "\\bmute point\\b",
+   "replacements": [
+    "moot point"
+   ]
+  },
+  {
+   "id": "phrase-peaked-my-interest",
+   "category": "Word choice",
+   "message": "Did you mean “piqued my interest”?",
+   "pattern": "\\bpeaked my interest\\b",
+   "replacements": [
+    "piqued my interest"
+   ]
+  },
+  {
+   "id": "phrase-tow-the-line",
+   "category": "Word choice",
+   "message": "Did you mean “toe the line”?",
+   "pattern": "\\btow the line\\b",
+   "replacements": [
+    "toe the line"
+   ]
+  },
+  {
+   "id": "phrase-wreck-havoc",
+   "category": "Word choice",
+   "message": "Did you mean “wreak havoc”?",
+   "pattern": "\\bwreck havoc\\b",
+   "replacements": [
+    "wreak havoc"
+   ]
+  },
+  {
+   "id": "phrase-bare-with-me",
+   "category": "Word choice",
+   "message": "Did you mean “bear with me”?",
+   "pattern": "\\bbare with me\\b",
+   "replacements": [
+    "bear with me"
+   ]
+  },
+  {
+   "id": "phrase-for-all-intensive-purposes",
+   "category": "Word choice",
+   "message": "Did you mean “for all intents and purposes”?",
+   "pattern": "\\bfor all intensive purposes\\b",
+   "replacements": [
+    "for all intents and purposes"
+   ]
+  },
+  {
+   "id": "phrase-i-could-care-less",
+   "category": "Word choice",
+   "message": "Did you mean “I couldn't care less”?",
+   "pattern": "\\bi could care less\\b",
+   "replacements": [
+    "I couldn't care less"
+   ]
+  },
+  {
+   "id": "apostrophe-dont",
+   "category": "Punctuation",
+   "message": "“don't” needs an apostrophe.",
+   "pattern": "(?<!\\b(?:he|she|it) )\\bdont\\b",
+   "replacements": [
+    "don't"
+   ]
+  },
+  {
+   "id": "apostrophe-doesnt",
+   "category": "Punctuation",
+   "message": "“doesn't” needs an apostrophe.",
+   "pattern": "\\bdoesnt\\b",
+   "replacements": [
+    "doesn't"
+   ]
+  },
+  {
+   "id": "apostrophe-didnt",
+   "category": "Punctuation",
+   "message": "“didn't” needs an apostrophe.",
+   "pattern": "\\bdidnt\\b",
+   "replacements": [
+    "didn't"
+   ]
+  },
+  {
+   "id": "apostrophe-isnt",
+   "category": "Punctuation",
+   "message": "“isn't” needs an apostrophe.",
+   "pattern": "\\bisnt\\b",
+   "replacements": [
+    "isn't"
+   ]
+  },
+  {
+   "id": "apostrophe-arent",
+   "category": "Punctuation",
+   "message": "“aren't” needs an apostrophe.",
+   "pattern": "\\barent\\b",
+   "replacements": [
+    "aren't"
+   ]
+  },
+  {
+   "id": "apostrophe-wasnt",
+   "category": "Punctuation",
+   "message": "“wasn't” needs an apostrophe.",
+   "pattern": "\\bwasnt\\b",
+   "replacements": [
+    "wasn't"
+   ]
+  },
+  {
+   "id": "apostrophe-werent",
+   "category": "Punctuation",
+   "message": "“weren't” needs an apostrophe.",
+   "pattern": "\\bwerent\\b",
+   "replacements": [
+    "weren't"
+   ]
+  },
+  {
+   "id": "apostrophe-couldnt",
+   "category": "Punctuation",
+   "message": "“couldn't” needs an apostrophe.",
+   "pattern": "\\bcouldnt\\b",
+   "replacements": [
+    "couldn't"
+   ]
+  },
+  {
+   "id": "apostrophe-shouldnt",
+   "category": "Punctuation",
+   "message": "“shouldn't” needs an apostrophe.",
+   "pattern": "\\bshouldnt\\b",
+   "replacements": [
+    "shouldn't"
+   ]
+  },
+  {
+   "id": "apostrophe-wouldnt",
+   "category": "Punctuation",
+   "message": "“wouldn't” needs an apostrophe.",
+   "pattern": "\\bwouldnt\\b",
+   "replacements": [
+    "wouldn't"
+   ]
+  },
+  {
+   "id": "apostrophe-havent",
+   "category": "Punctuation",
+   "message": "“haven't” needs an apostrophe.",
+   "pattern": "\\bhavent\\b",
+   "replacements": [
+    "haven't"
+   ]
+  },
+  {
+   "id": "apostrophe-hasnt",
+   "category": "Punctuation",
+   "message": "“hasn't” needs an apostrophe.",
+   "pattern": "\\bhasnt\\b",
+   "replacements": [
+    "hasn't"
+   ]
+  },
+  {
+   "id": "apostrophe-hadnt",
+   "category": "Punctuation",
+   "message": "“hadn't” needs an apostrophe.",
+   "pattern": "\\bhadnt\\b",
+   "replacements": [
+    "hadn't"
+   ]
+  },
+  {
+   "id": "apostrophe-cant",
+   "category": "Punctuation",
+   "message": "“can't” needs an apostrophe.",
+   "pattern": "\\bcant\\b",
+   "replacements": [
+    "can't"
+   ]
+  },
+  {
+   "id": "apostrophe-youre",
+   "category": "Punctuation",
+   "message": "“you're” needs an apostrophe.",
+   "pattern": "\\byoure\\b",
+   "replacements": [
+    "you're"
+   ]
+  },
+  {
+   "id": "apostrophe-theyre",
+   "category": "Punctuation",
+   "message": "“they're” needs an apostrophe.",
+   "pattern": "\\btheyre\\b",
+   "replacements": [
+    "they're"
+   ]
+  },
+  {
+   "id": "apostrophe-thats",
+   "category": "Punctuation",
+   "message": "“that's” needs an apostrophe.",
+   "pattern": "\\bthats\\b",
+   "replacements": [
+    "that's"
+   ]
+  },
+  {
+   "id": "apostrophe-whats",
+   "category": "Punctuation",
+   "message": "“what's” needs an apostrophe.",
+   "pattern": "\\bwhats\\b",
+   "replacements": [
+    "what's"
+   ]
+  },
+  {
+   "id": "apostrophe-im",
+   "category": "Punctuation",
+   "message": "“I'm” needs an apostrophe.",
+   "pattern": "\\bim\\b",
+   "replacements": [
+    "I'm"
+   ]
+  },
+  {
+   "id": "apostrophe-ive",
+   "category": "Punctuation",
+   "message": "“I've” needs an apostrophe.",
+   "pattern": "\\bive\\b",
+   "replacements": [
+    "I've"
+   ]
+  },
+  {
+   "id": "lets-go",
+   "category": "Punctuation",
+   "message": "“let's” is short for “let us”.",
+   "pattern": "(?<=^|[.!?,] )lets(?= +(?:go|see|do|get|talk|meet)\\b)",
+   "replacements": [
+    "let's"
+   ]
+  },
+  {
+   "id": "i-has",
+   "category": "Grammar",
+   "message": "Use “have” with “I”.",
+   "pattern": "(?<=\\bi )has\\b",
+   "replacements": [
+    "have"
+   ]
+  },
+  {
+   "id": "he-dont",
+   "category": "Grammar",
+   "message": "Use “doesn't” with he, she or it.",
+   "pattern": "(?<=\\b(?:he|she|it) )(?:don't|dont)\\b",
+   "replacements": [
+    "doesn't"
+   ]
+  },
+  {
+   "id": "they-was",
+   "category": "Grammar",
+   "message": "Use “were” with we, they or you.",
+   "pattern": "(?<=(?:^|[.!?,;] |\\b(?:and|but|if|when|because|so) )(?:we|they|you) )was\\b",
+   "replacements": [
+    "were"
+   ]
+  },
+  {
+   "id": "he-have",
+   "category": "Grammar",
+   "message": "Use “has” with he, she or it.",
+   "pattern": "(?<=(?:^|[.!?] )(?:he|she|it) )have\\b",
+   "replacements": [
+    "has"
+   ]
+  },
+  {
+   "id": "me-and-him",
+   "category": "Grammar",
+   "message": "Use “he and I” as the subject of a sentence.",
+   "pattern": "(?<=^|[.!?] )me and him\\b",
+   "replacements": [
+    "he and I"
+   ]
+  },
+  {
+   "id": "me-and-her",
+   "category": "Grammar",
+   "message": "Use “she and I” as the subject of a sentence.",
+   "pattern": "(?<=^|[.!?] )me and her\\b",
+   "replacements": [
+    "she and I"
+   ]
+  },
+  {
+   "id": "compound-goes",
+   "category": "Grammar",
+   "message": "Two people take the verb “go”.",
+   "pattern": "(?<=\\b(?:he and i|she and i|me and him|me and her) )goes\\b",
+   "replacements": [
+    "go"
+   ]
+  },
+  {
+   "id": "informations-are",
+   "category": "Grammar",
+   "message": "“information” takes a singular verb.",
+   "pattern": "(?<=\\binformations? )are\\b",
+   "replacements": [
+    "is"
+   ]
+  },
+  {
+   "id": "i-seen",
+   "category": "Grammar",
+   "message": "Use “saw”, or “have seen”.",
+   "pattern": "(?<=\\bi )seen\\b",
+   "replacements": [
+    "saw",
+    "have seen"
+   ]
+  },
+  {
+   "id": "uncountable-information",
+   "category": "Grammar",
+   "message": "“information” has no plural.",
+   "pattern": "\\binformations\\b",
+   "replacements": [
+    "information"
+   ]
+  },
+  {
+   "id": "uncountable-advice",
+   "category": "Grammar",
+   "message": "“advice” has no plural.",
+   "pattern": "\\badvices\\b",
+   "replacements": [
+    "advice"
+   ]
+  },
+  {
+   "id": "uncountable-equipment",
+   "category": "Grammar",
+   "message": "“equipment” has no plural.",
+   "pattern": "\\bequipments\\b",
+   "replacements": [
+    "equipment"
+   ]
+  },
+  {
+   "id": "uncountable-furniture",
+   "category": "Grammar",
+   "message": "“furniture” has no plural.",
+   "pattern": "\\bfurnitures\\b",
+   "replacements": [
+    "furniture"
+   ]
+  },
+  {
+   "id": "uncountable-homework",
+   "category": "Grammar",
+   "message": "“homework” has no plural.",
+   "pattern": "\\bhomeworks\\b",
+   "replacements": [
+    "homework"
+   ]
+  },
+  {
+   "id": "uncountable-knowledge",
+   "category": "Grammar",
+   "message": "“knowledge” has no plural.",
+   "pattern": "\\bknowledges\\b",
+   "replacements": [
+    "knowledge"
+   ]
+  },
+  {
+   "id": "participle-went",
+   "category": "Grammar",
+   "message": "Use “gone” after has, have or had.",
+   "pattern": "(?<=\\b(?:has|have|had) )went\\b",
+   "replacements": [
+    "gone"
+   ]
+  },
+  {
+   "id": "participle-saw",
+   "category": "Grammar",
+   "message": "Use “seen” after has, have or had.",
+   "pattern": "(?<=\\b(?:has|have|had) )saw\\b",
+   "replacements": [
+    "seen"
+   ]
+  },
+  {
+   "id": "participle-ran",
+   "category": "Grammar",
+   "message": "Use “run” after has, have or had.",
+   "pattern": "(?<=\\b(?:has|have|had) )ran\\b",
+   "replacements": [
+    "run"
+   ]
+  },
+  {
+   "id": "participle-came",
+   "category": "Grammar",
+   "message": "Use “come” after has, have or had.",
+   "pattern": "(?<=\\b(?:has|have|had) )came\\b",
+   "replacements": [
+    "come"
+   ]
+  },
+  {
+   "id": "participle-did",
+   "category": "Grammar",
+   "message": "Use “done” after has, have or had.",
+   "pattern": "(?<=\\b(?:has|have|had) )did\\b",
+   "replacements": [
+    "done"
+   ]
+  },
+  {
+   "id": "participle-took",
+   "category": "Grammar",
+   "message": "Use “taken” after has, have or had.",
+   "pattern": "(?<=\\b(?:has|have|had) )took\\b",
+   "replacements": [
+    "taken"
+   ]
+  },
+  {
+   "id": "participle-wrote",
+   "category": "Grammar",
+   "message": "Use “written” after has, have or had.",
+   "pattern": "(?<=\\b(?:has|have|had) )wrote\\b",
+   "replacements": [
+    "written"
+   ]
+  },
+  {
+   "id": "participle-ate",
+   "category": "Grammar",
+   "message": "Use “eaten” after has, have or had.",
+   "pattern": "(?<=\\b(?:has|have|had) )ate\\b",
+   "replacements": [
+    "eaten"
+   ]
+  },
+  {
+   "id": "participle-began",
+   "category": "Grammar",
+   "message": "Use “begun” after has, have or had.",
+   "pattern": "(?<=\\b(?:has|have|had) )began\\b",
+   "replacements": [
+    "begun"
+   ]
+  },
+  {
+   "id": "participle-broke",
+   "category": "Grammar",
+   "message": "Use “broken” after has, have or had.",
+   "pattern": "(?<=\\b(?:has|have|had) )broke\\b",
+   "replacements": [
+    "broken"
+   ]
+  },
+  {
+   "id": "participle-spoke",
+   "category": "Grammar",
+   "message": "Use “spoken” after has, have or had.",
+   "pattern": "(?<=\\b(?:has|have|had) )spoke\\b",
+   "replacements": [
+    "spoken"
+   ]
+  },
+  {
+   "id": "participle-chose",
+   "category": "Grammar",
+   "message": "Use “chosen” after has, have or had.",
+   "pattern": "(?<=\\b(?:has|have|had) )chose\\b",
+   "replacements": [
+    "chosen"
+   ]
+  },
+  {
+   "id": "participle-drank",
+   "category": "Grammar",
+   "message": "Use “drunk” after has, have or had.",
+   "pattern": "(?<=\\b(?:has|have|had) )drank\\b",
+   "replacements": [
+    "drunk"
+   ]
+  },
+  {
+   "id": "participle-gave",
+   "category": "Grammar",
+   "message": "Use “given” after has, have or had.",
+   "pattern": "(?<=\\b(?:has|have|had) )gave\\b",
+   "replacements": [
+    "given"
+   ]
+  },
+  {
+   "id": "participle-drove",
+   "category": "Grammar",
+   "message": "Use “driven” after has, have or had.",
+   "pattern": "(?<=\\b(?:has|have|had) )drove\\b",
+   "replacements": [
+    "driven"
+   ]
+  },
+  {
+   "id": "participle-fell",
+   "category": "Grammar",
+   "message": "Use “fallen” after has, have or had.",
+   "pattern": "(?<=\\b(?:has|have|had) )fell\\b",
+   "replacements": [
+    "fallen"
+   ]
+  },
+  {
+   "id": "irregular-buyed",
+   "category": "Grammar",
+   "message": "The past tense is “bought”.",
+   "pattern": "\\bbuyed\\b",
+   "replacements": [
+    "bought"
+   ]
+  },
+  {
+   "id": "irregular-goed",
+   "category": "Grammar",
+   "message": "The past tense is “went”.",
+   "pattern": "\\bgoed\\b",
+   "replacements": [
+    "went"
+   ]
+  },
+  {
+   "id": "irregular-eated",
+   "category": "Grammar",
+   "message": "The past tense is “ate”.",
+   "pattern": "\\beated\\b",
+   "replacements": [
+    "ate"
+   ]
+  },
+  {
+   "id": "irregular-runned",
+   "category": "Grammar",
+   "message": "The past tense is “ran”.",
+   "pattern": "\\brunned\\b",
+   "replacements": [
+    "ran"
+   ]
+  },
+  {
+   "id": "irregular-catched",
+   "category": "Grammar",
+   "message": "The past tense is “caught”.",
+   "pattern": "\\bcatched\\b",
+   "replacements": [
+    "caught"
+   ]
+  },
+  {
+   "id": "irregular-teached",
+   "category": "Grammar",
+   "message": "The past tense is “taught”.",
+   "pattern": "\\bteached\\b",
+   "replacements": [
+    "taught"
+   ]
+  },
+  {
+   "id": "irregular-thinked",
+   "category": "Grammar",
+   "message": "The past tense is “thought”.",
+   "pattern": "\\bthinked\\b",
+   "replacements": [
+    "thought"
+   ]
+  },
+  {
+   "id": "irregular-bringed",
+   "category": "Grammar",
+   "message": "The past tense is “brought”.",
+   "pattern": "\\bbringed\\b",
+   "replacements": [
+    "brought"
+   ]
+  },
+  {
+   "id": "irregular-brang",
+   "category": "Grammar",
+   "message": "The past tense is “brought”.",
+   "pattern": "\\bbrang\\b",
+   "replacements": [
+    "brought"
+   ]
+  },
+  {
+   "id": "irregular-writed",
+   "category": "Grammar",
+   "message": "The past tense is “wrote”.",
+   "pattern": "\\bwrited\\b",
+   "replacements": [
+    "wrote"
+   ]
+  },
+  {
+   "id": "irregular-speaked",
+   "category": "Grammar",
+   "message": "The past tense is “spoke”.",
+   "pattern": "\\bspeaked\\b",
+   "replacements": [
+    "spoke"
+   ]
+  },
+  {
+   "id": "irregular-knowed",
+   "category": "Grammar",
+   "message": "The past tense is “knew”.",
+   "pattern": "\\bknowed\\b",
+   "replacements": [
+    "knew"
+   ]
+  },
+  {
+   "id": "irregular-growed",
+   "category": "Grammar",
+   "message": "The past tense is “grew”.",
+   "pattern": "\\bgrowed\\b",
+   "replacements": [
+    "grew"
+   ]
+  },
+  {
+   "id": "irregular-throwed",
+   "category": "Grammar",
+   "message": "The past tense is “threw”.",
+   "pattern": "\\bthrowed\\b",
+   "replacements": [
+    "threw"
+   ]
+  },
+  {
+   "id": "irregular-maked",
+   "category": "Grammar",
+   "message": "The past tense is “made”.",
+   "pattern": "\\bmaked\\b",
+   "replacements": [
+    "made"
+   ]
+  },
+  {
+   "id": "irregular-taked",
+   "category": "Grammar",
+   "message": "The past tense is “took”.",
+   "pattern": "\\btaked\\b",
+   "replacements": [
+    "took"
+   ]
+  },
+  {
+   "id": "irregular-comed",
+   "category": "Grammar",
+   "message": "The past tense is “came”.",
+   "pattern": "\\bcomed\\b",
+   "replacements": [
+    "came"
+   ]
+  },
+  {
+   "id": "irregular-drived",
+   "category": "Grammar",
+   "message": "The past tense is “drove”.",
+   "pattern": "\\bdrived\\b",
+   "replacements": [
+    "drove"
+   ]
+  },
+  {
+   "id": "irregular-feeled",
+   "category": "Grammar",
+   "message": "The past tense is “felt”.",
+   "pattern": "\\bfeeled\\b",
+   "replacements": [
+    "felt"
+   ]
+  },
+  {
+   "id": "irregular-keeped",
+   "category": "Grammar",
+   "message": "The past tense is “kept”.",
+   "pattern": "\\bkeeped\\b",
+   "replacements": [
+    "kept"
+   ]
+  },
+  {
+   "id": "irregular-sleeped",
+   "category": "Grammar",
+   "message": "The past tense is “slept”.",
+   "pattern": "\\bsleeped\\b",
+   "replacements": [
+    "slept"
+   ]
+  },
+  {
+   "id": "irregular-payed",
+   "category": "Grammar",
+   "message": "The past tense is “paid”.",
+   "pattern": "\\bpayed\\b",
+   "replacements": [
+    "paid"
+   ]
+  },
+  {
+   "id": "irregular-sayed",
+   "category": "Grammar",
+   "message": "The past tense is “said”.",
+   "pattern": "\\bsayed\\b",
+   "replacements": [
+    "said"
+   ]
+  },
+  {
+   "id": "irregular-holded",
+   "category": "Grammar",
+   "message": "The past tense is “held”.",
+   "pattern": "\\bholded\\b",
+   "replacements": [
+    "held"
+   ]
+  },
+  {
+   "id": "irregular-standed",
+   "category": "Grammar",
+   "message": "The past tense is “stood”.",
+   "pattern": "\\bstanded\\b",
+   "replacements": [
+    "stood"
+   ]
+  },
+  {
+   "id": "irregular-finded",
+   "category": "Grammar",
+   "message": "The past tense is “found”.",
+   "pattern": "\\bfinded\\b",
+   "replacements": [
+    "found"
+   ]
+  },
+  {
+   "id": "irregular-builded",
+   "category": "Grammar",
+   "message": "The past tense is “built”.",
+   "pattern": "\\bbuilded\\b",
+   "replacements": [
+    "built"
+   ]
+  },
+  {
+   "id": "irregular-sended",
+   "category": "Grammar",
+   "message": "The past tense is “sent”.",
+   "pattern": "\\bsended\\b",
+   "replacements": [
+    "sent"
+   ]
+  },
+  {
+   "id": "irregular-spended",
+   "category": "Grammar",
+   "message": "The past tense is “spent”.",
+   "pattern": "\\bspended\\b",
+   "replacements": [
+    "spent"
+   ]
+  },
+  {
+   "id": "irregular-breaked",
+   "category": "Grammar",
+   "message": "The past tense is “broke”.",
+   "pattern": "\\bbreaked\\b",
+   "replacements": [
+    "broke"
+   ]
+  },
+  {
+   "id": "irregular-choosed",
+   "category": "Grammar",
+   "message": "The past tense is “chose”.",
+   "pattern": "\\bchoosed\\b",
+   "replacements": [
+    "chose"
+   ]
+  },
+  {
+   "id": "irregular-swimmed",
+   "category": "Grammar",
+   "message": "The past tense is “swam”.",
+   "pattern": "\\bswimmed\\b",
+   "replacements": [
+    "swam"
+   ]
+  },
+  {
+   "id": "irregular-gived",
+   "category": "Grammar",
+   "message": "The past tense is “gave”.",
+   "pattern": "\\bgived\\b",
+   "replacements": [
+    "gave"
+   ]
+  },
+  {
+   "id": "a-an-vowel",
+   "category": "Grammar",
+   "message": "Use “an” before a vowel sound.",
+   "pattern": "\\ba(?= +(?!one\\b|once\\b|eu|ewe|and\\b|or\\b|is\\b|of\\b|in\\b|on\\b|at\\b|are\\b|as\\b|if\\b|it\\b|am\\b|an\\b)[aeio][a-z]+)",
+   "replacements": [
+    "an"
+   ]
+  },
+  {
+   "id": "a-an-u",
+   "category": "Grammar",
+   "message": "Use “an” before a vowel sound.",
+   "pattern": "\\ba(?= +(?:umbrella|uncle|ugly|upset|urgent|unusual|unknown|unhappy|unfair|update|upgrade|upper|usher)\\b)",
+   "replacements": [
+    "an"
+   ]
+  },
+  {
+   "id": "a-an-h",
+   "category": "Grammar",
+   "message": "Use “an” before a silent “h”.",
+   "pattern": "\\ba(?= +(?:hour|honest|honou?r|heir)(?:ly|able|s)?\\b)",
+   "replacements": [
+    "an"
+   ]
+  },
+  {
+   "id": "an-a-consonant",
+   "category": "Grammar",
+   "message": "Use “a” before a consonant sound.",
+   "pattern": "\\b[Aa]n(?= +(?!hour|honest|honou?r|heir|histor|herb)[bcdfghjklmnpqrstvwyz][a-z]+\\b)",
+   "replacements": [
+    "a"
+   ],
+   "caseSensitive": true
+  },
+  {
+   "id": "an-a-you",
+   "category": "Grammar",
+   "message": "Use “a” before a “you” sound.",
+   "pattern": "\\ban(?= +(?:unique|university|unit|union|user|useful|usual|european|uniform|one-)\\b)",
+   "replacements": [
+    "a"
+   ]
+  },
+  {
+   "id": "repeated-word",
+   "category": "Grammar",
+   "message": "This word is repeated.",
+   "pattern": "\\b(?!(?:had|that|ha|no|very|bye|so|really|knock|tut|well|there)\\b)([a-z]+) +\\1\\b(?!['-])",
+   "replacements": [
+    "$1"
+   ]
+  },
+  {
+   "id": "pronoun-i",
+   "category": "Capitalization",
+   "message": "Capitalize the pronoun “I”.",
+   "pattern": "(?<![\\w.\\-'/\\\\(])i(?=\\s|[,!?;:]|'(?:m|ll|ve|d)\\b|$)",
+   "replacements": [
+    "I"
+   ],
+   "caseSensitive": true
+  },
+  {
+   "id": "capital-sentence",
+   "category": "Capitalization",
+   "message": "Start a sentence with a capital letter.",
+   "pattern": "(?<!e\\.g\\. )(?<!i\\.e\\. )(?<!etc\\. )(?<!vs\\. )(?<![ap]\\.m\\. )(?<!\\.\\.\\. )(?<!approx\\. )(?<=[.!?] )[a-z][a-z']*(?![\\w'.@/])",
+   "replacements": [
+    "$0"
+   ],
+   "caseSensitive": true,
+   "capitalize": true
+  },
+  {
+   "id": "capital-start",
+   "category": "Capitalization",
+   "message": "Start a sentence with a capital letter.",
+   "pattern": "^[a-z][a-z']*(?![\\w'.@/:])(?=[\\s\\S]*[.!?]\\s*$)",
+   "replacements": [
+    "$0"
+   ],
+   "caseSensitive": true,
+   "capitalize": true
+  },
+  {
+   "id": "capital-day",
+   "category": "Capitalization",
+   "message": "Days and months start with a capital letter.",
+   "pattern": "\\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|april|june|july|september|october|november|december)\\b",
+   "replacements": [
+    "$0"
+   ],
+   "caseSensitive": true,
+   "capitalize": true
+  },
+  {
+   "id": "space-before-punctuation",
+   "category": "Punctuation",
+   "message": "Remove the space before the punctuation mark.",
+   "pattern": "\\b(\\w+) +([,;!?.])(?=\\s|$)",
+   "replacements": [
+    "$1$2"
+   ]
+  },
+  {
+   "id": "space-after-punctuation",
+   "category": "Punctuation",
+   "message": "Add a space after the punctuation mark.",
+   "pattern": "\\b([A-Za-z]*[a-z])([.!?;])(?=(?:It|The|This|That|These|Those|I|He|She|We|They|You|And|But|So)\\b)",
+   "replacements": [
+    "$1$2 "
+   ],
+   "caseSensitive": true
+  },
+  {
+   "id": "space-after-punctuation-lower",
+   "category": "Punctuation",
+   "message": "Add a space after the punctuation mark.",
+   "pattern": "\\b([a-z]{2,})([.!?])(it|this|that|he|she|we|they|you)(?= (?:is|was|are|were|has|have|had|will|can|does|did)\\b)",
+   "replacements": [
+    "$1$2 $^3"
+   ],
+   "caseSensitive": true
+  },
+  {
+   "id": "space-after-comma",
+   "category": "Punctuation",
+   "message": "Add a space after the comma.",
+   "pattern": "\\b([A-Za-z]+),(?=[A-Za-z])",
+   "replacements": [
+    "$1, "
+   ]
+  },
+  {
+   "id": "double-comma",
+   "category": "Punctuation",
+   "message": "Remove the extra comma.",
+   "pattern": ",,+",
+   "replacements": [
+    ","
+   ]
+  },
+  {
+   "id": "double-period",
+   "category": "Punctuation",
+   "message": "Use one period, or three for an ellipsis.",
+   "pattern": "(?<![.\\\\/])\\.\\.(?![.\\\\/])",
+   "replacements": [
+    "."
+   ]
+  },
+  {
+   "id": "double-space",
+   "category": "Spacing",
+   "message": "Use one space.",
+   "pattern": "(?<=[^\\s.!?:]) {2,}(?=\\S)",
+   "replacements": [
+    " "
+   ]
+  }
+ ]
+}

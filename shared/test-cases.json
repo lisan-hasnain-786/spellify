@@ -1,0 +1,304 @@
+{
+ "cases": [
+  {
+   "input": "I could of done it.",
+   "expected": "I could have done it."
+  },
+  {
+   "input": "You should of seen the might of the army.",
+   "expected": "You should have seen the might of the army."
+  },
+  {
+   "input": "Your the best.",
+   "expected": "You're the best."
+  },
+  {
+   "input": "I think your right.",
+   "expected": "I think you're right."
+  },
+  {
+   "input": "Bring you're own cup.",
+   "expected": "Bring your own cup."
+  },
+  {
+   "input": "Its a nice day.",
+   "expected": "It's a nice day."
+  },
+  {
+   "input": "The dog wagged it's own tail.",
+   "expected": "The dog wagged its own tail."
+  },
+  {
+   "input": "Their is a problem.",
+   "expected": "There is a problem."
+  },
+  {
+   "input": "Their going to the shop.",
+   "expected": "They're going to the shop."
+  },
+  {
+   "input": "I parked there car outside.",
+   "expected": "I parked their car outside."
+  },
+  {
+   "input": "If there not careful, we all lose.",
+   "expected": "If they're not careful, we all lose."
+  },
+  {
+   "input": "They are going too loose there keys.",
+   "expected": "They are going to lose their keys."
+  },
+  {
+   "input": "Try not to loose your ticket.",
+   "expected": "Try not to lose your ticket."
+  },
+  {
+   "input": "This is way to much.",
+   "expected": "This is way too much."
+  },
+  {
+   "input": "It rained. your right.",
+   "expected": "It rained. You're right."
+  },
+  {
+   "input": "Hello. me and him left.",
+   "expected": "Hello. He and I left."
+  },
+  {
+   "input": "Can you help me to?",
+   "expected": "Can you help me to?"
+  },
+  {
+   "input": "He is taller then me.",
+   "expected": "He is taller than me."
+  },
+  {
+   "input": "I would rather then not.",
+   "expected": "I would rather than not."
+  },
+  {
+   "input": "It had a positive affect.",
+   "expected": "It had a positive effect."
+  },
+  {
+   "input": "This will effect the result.",
+   "expected": "This will affect the result."
+  },
+  {
+   "input": "I do not know weather or not to go.",
+   "expected": "I do not know whether or not to go."
+  },
+  {
+   "input": "Whose going tonight?",
+   "expected": "Who's going tonight?"
+  },
+  {
+   "input": "Thanks, I need some advise.",
+   "expected": "Thanks, I need some advice."
+  },
+  {
+   "input": "There were less people today.",
+   "expected": "There were fewer people today."
+  },
+  {
+   "input": "I have alot of work aswell.",
+   "expected": "I have a lot of work as well."
+  },
+  {
+   "input": "For all intensive purposes it is done.",
+   "expected": "For all intents and purposes it is done."
+  },
+  {
+   "input": "I dont know and she doesnt care.",
+   "expected": "I don't know and she doesn't care."
+  },
+  {
+   "input": "He dont like it.",
+   "expected": "He doesn't like it."
+  },
+  {
+   "input": "It don’t work.",
+   "expected": "It doesn’t work."
+  },
+  {
+   "input": "Your welcome, isnt it?",
+   "expected": "You're welcome, isn't it?"
+  },
+  {
+   "input": "Ok, lets go.",
+   "expected": "Ok, let's go."
+  },
+  {
+   "input": "I has a cat.",
+   "expected": "I have a cat."
+  },
+  {
+   "input": "We was late and they was early.",
+   "expected": "We were late and they were early."
+  },
+  {
+   "input": "Me and him goes to school.",
+   "expected": "He and I go to school."
+  },
+  {
+   "input": "The informations are wrong.",
+   "expected": "The information is wrong."
+  },
+  {
+   "input": "She has went home and I have saw it.",
+   "expected": "She has gone home and I have seen it."
+  },
+  {
+   "input": "He buyed a apple.",
+   "expected": "He bought an apple."
+  },
+  {
+   "input": "It took a hour.",
+   "expected": "It took an hour."
+  },
+  {
+   "input": "That is an dog and an unique idea.",
+   "expected": "That is a dog and a unique idea."
+  },
+  {
+   "input": "I went to the the shop.",
+   "expected": "I went to the shop."
+  },
+  {
+   "input": "The the end.",
+   "expected": "The end."
+  },
+  {
+   "input": "Yesterday i saw what i'm after.",
+   "expected": "Yesterday I saw what I'm after."
+  },
+  {
+   "input": "It rained. then it stopped on monday.",
+   "expected": "It rained. Then it stopped on Monday."
+  },
+  {
+   "input": "this is a test.it have no capital.",
+   "expected": "This is a test. It have no capital."
+  },
+  {
+   "input": "Hello , world !",
+   "expected": "Hello, world!"
+  },
+  {
+   "input": "First,second and third.",
+   "expected": "First, second and third."
+  },
+  {
+   "input": "Wait.. what,, now?",
+   "expected": "Wait. What, now?"
+  },
+  {
+   "input": "Too  many spaces here.",
+   "expected": "Too many spaces here."
+  },
+  {
+   "input": "YOUR THE BEST.",
+   "expected": "YOU'RE THE BEST."
+  },
+  {
+   "input": "Your car is outside, and its engine is running.",
+   "expected": "Your car is outside, and its engine is running."
+  },
+  {
+   "input": "Their house is over there, and they're happy.",
+   "expected": "Their house is over there, and they're happy."
+  },
+  {
+   "input": "Is there going to be a party? Are there keys on the table?",
+   "expected": "Is there going to be a party? Are there keys on the table?"
+  },
+  {
+   "input": "I want to go too, but it is too late.",
+   "expected": "I want to go too, but it is too late."
+  },
+  {
+   "input": "I gave it to many people.",
+   "expected": "I gave it to many people."
+  },
+  {
+   "input": "If it gets worse then we will leave.",
+   "expected": "If it gets worse then we will leave."
+  },
+  {
+   "input": "I had had enough, and I know that that is true.",
+   "expected": "I had had enough, and I know that that is true."
+  },
+  {
+   "input": "She told me a one-time story about a European university.",
+   "expected": "She told me a one-time story about a European university."
+  },
+  {
+   "input": "It is an hour since an MBA student sent an x-ray.",
+   "expected": "It is an hour since an MBA student sent an x-ray."
+  },
+  {
+   "input": "Plan A and Plan B are ready.",
+   "expected": "Plan A and Plan B are ready."
+  },
+  {
+   "input": "The weather he described was awful.",
+   "expected": "The weather he described was awful."
+  },
+  {
+   "input": "Talking to you was great.",
+   "expected": "Talking to you was great."
+  },
+  {
+   "input": "Does he have a car? Should she have one?",
+   "expected": "Does he have a car? Should she have one?"
+  },
+  {
+   "input": "Visit https://example.com/its/a..b or email dont@example.com today.",
+   "expected": "Visit https://example.com/its/a..b or email dont@example.com today."
+  },
+  {
+   "input": "The files are in ../docs, e.g. the readme.",
+   "expected": "The files are in ../docs, e.g. the readme."
+  },
+  {
+   "input": "Use i.e. when you mean that is.",
+   "expected": "Use i.e. when you mean that is."
+  },
+  {
+   "input": "The total was 1,000 pounds...",
+   "expected": "The total was 1,000 pounds..."
+  },
+  {
+   "input": "weather today",
+   "expected": "weather today"
+  },
+  {
+   "input": "iPhone sales rose. eBay agreed.",
+   "expected": "iPhone sales rose. eBay agreed."
+  },
+  {
+   "input": "ASP.NET and Node.js are tools.",
+   "expected": "ASP.NET and Node.js are tools."
+  },
+  {
+   "input": "He lets go of the rope.",
+   "expected": "He lets go of the rope."
+  },
+  {
+   "input": "The man behind the counter was kind.",
+   "expected": "The man behind the counter was kind."
+  },
+  {
+   "input": "I may go in March, and the might of the sea is great.",
+   "expected": "I may go in March, and the might of the sea is great."
+  },
+  {
+   "input": "Your being here helps.",
+   "expected": "Your being here helps."
+  },
+  {
+   "input": "We have a lot to do, so it's time to start.",
+   "expected": "We have a lot to do, so it's time to start."
+  }
+ ]
+}

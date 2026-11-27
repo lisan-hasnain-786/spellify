@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Spellify.Core/Spellify.Core.csproj" />
+  <Project Path="Spellify.App/Spellify.App.csproj" />
+  <Project Path="Spellify.Tests/Spellify.Tests.csproj" />
+</Solution>
