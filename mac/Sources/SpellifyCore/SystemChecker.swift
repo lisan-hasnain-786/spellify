@@ -14,20 +14,30 @@ public struct SystemChecker {
         let types: NSTextCheckingResult.CheckingType = [.spelling, .grammar, .correction]
         let results = checker.check(text, range: NSRange(location: 0, length: string.length), types: types.rawValue,
                                     options: [:], inSpellDocumentWithTag: tag, orthography: nil, wordCount: nil)
+        // Asking for guesses is slow, so ask once for each distinct word.
+        var guessed: [String: [String]] = [:]
+        func suggestions(for word: String, at range: NSRange) -> [String] {
+            if let known = guessed[word] { return known }
+            var found = checker.guesses(forWordRange: range, in: text, language: nil,
+                                        inSpellDocumentWithTag: tag) ?? []
+            if let best = checker.correction(forWordRange: range, in: text, language: checker.language(),
+                                             inSpellDocumentWithTag: tag) {
+                found.removeAll { $0 == best }
+                found.insert(best, at: 0)
+            }
+            let limited = Array(found.prefix(6))
+            guessed[word] = limited
+            return limited
+        }
+
         var issues: [Issue] = []
         for result in results {
             guard NSMaxRange(result.range) <= string.length else { continue }
             switch result.resultType {
             case .spelling:
                 let word = string.substring(with: result.range)
-                var suggestions = checker.guesses(forWordRange: result.range, in: text, language: nil,
-                                                  inSpellDocumentWithTag: tag) ?? []
-                if let best = checker.correction(forWordRange: result.range, in: text, language: checker.language(),
-                                                 inSpellDocumentWithTag: tag) {
-                    suggestions.removeAll { $0 == best }
-                    suggestions.insert(best, at: 0)
-                }
-                issues.append(Issue(range: result.range, original: word, suggestions: Array(suggestions.prefix(6)),
+                issues.append(Issue(range: result.range, original: word,
+                                    suggestions: suggestions(for: word, at: result.range),
                                     category: "Spelling", message: "Not found in the dictionary.", source: .spelling))
             case .correction:
                 guard let replacement = result.replacementString else { continue }

@@ -16,7 +16,7 @@ public sealed record Issue(int Start, int Length, string Original, IReadOnlyList
 
 public static class Corrector
 {
-    private static readonly Regex Links = new(@"(?:https?://|www\.)\S+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+",
+    private static readonly Regex Links = new(@"(?:https?://|www\.)\S+|(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     /// <summary>

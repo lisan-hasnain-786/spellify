@@ -167,6 +167,16 @@ final class SystemCheckerTests: XCTestCase {
         XCTAssertEqual(Corrector.apply(issues, choices: Corrector.defaultChoices(for: issues), to: text), "the end.")
     }
 
+    func testTheLongestAllowedTextIsCheckedQuickly() throws {
+        let engine = try engine()
+        for text in [String(repeating: "I has teh cat and it dont care. ", count: 625),
+                     String(repeating: "a", count: 20_000)] {
+            let start = Date()
+            _ = engine.check(text)
+            XCTAssertLessThan(Date().timeIntervalSince(start), 10)
+        }
+    }
+
     func testCorrectTextHasNoIssues() throws {
         XCTAssertEqual(try engine().check("The quick brown fox jumps over the lazy dog."), [])
     }
