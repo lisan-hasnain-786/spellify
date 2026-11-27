@@ -16,7 +16,7 @@ namespace Spellify.Tests;
 /// </summary>
 public class EndToEndTests
 {
-    private const ushort Return = 0x0D, Escape = 0x1B;
+    private const ushort Return = 0x0D, Escape = 0x1B, F24 = 0x87;
 
     /// <summary>Records how UI Automation describes a text box, for diagnosing failures.</summary>
     [Theory]
@@ -87,8 +87,9 @@ public class EndToEndTests
             {
                 _form.Invoke(() =>
                 {
-                    // A key press lets this process take the foreground.
-                    Native.Press(Native.VK_MENU);
+                    // Sending a key lets this process take the foreground. F24 does nothing;
+                    // Alt would move the focus to the window's menu.
+                    Native.Press(F24);
                     Native.SetForegroundWindow(_form.Handle);
                     _form.Activate();
                     _box.Focus();
