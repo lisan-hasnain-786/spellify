@@ -20,7 +20,7 @@ internal static class Ui
             table.RowStyles.Add(share > 0 ? new RowStyle(SizeType.Percent, share) : new RowStyle(SizeType.AutoSize));
             control.TabIndex = i;
             if (share > 0) control.Dock = DockStyle.Fill;
-            else if (control is not Button) control.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            else if (control is not System.Windows.Forms.Button) control.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             else control.Anchor = AnchorStyles.Left;
             table.Controls.Add(control, 0, i);
         }
