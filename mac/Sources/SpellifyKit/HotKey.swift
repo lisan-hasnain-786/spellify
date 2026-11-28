@@ -29,9 +29,9 @@ public final class HotKey {
         }
     }
 
-    /// Option+S.
+    /// Control+Command+Shift+S.
     public static func summon(action: @escaping () -> Void) -> HotKey? {
-        HotKey(keyCode: kVK_ANSI_S, modifiers: optionKey, action: action)
+        HotKey(keyCode: kVK_ANSI_S, modifiers: controlKey | cmdKey | shiftKey, action: action)
     }
 
     deinit {

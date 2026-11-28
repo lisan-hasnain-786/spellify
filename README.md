@@ -5,7 +5,7 @@ A spelling, grammar and word-choice checker that only appears when you ask for i
 | | Mac | Windows |
 |---|---|---|
 | Lives in | Menu bar | System tray (notification area) |
-| Shortcut | Option+S | Control+Shift+S |
+| Shortcut | Control+Command+Shift+S | Control+Shift+S |
 | Spelling | macOS spell checker | Windows spell checker |
 | Grammar and confused words | Built-in rules, plus macOS grammar checking | Built-in rules |
 | Whole-text rewrites | Apple's on-device model, where available | Not available |
@@ -18,7 +18,7 @@ Ready-made builds for both systems are on the [Releases page](https://github.com
 
 - Your text is checked on your own computer. Spellify makes no network connections.
 - Password fields are never read.
-- Text is read only when you press the shortcut. It is not saved or logged.
+- Text is read only when you press the shortcut. It is not saved or logged. On Mac, the system log records which app Spellify read from, how many characters and whether the change worked, never the text.
 - When Spellify has to use the clipboard, it puts your previous clipboard contents back.
 
 ## Mac
@@ -52,7 +52,7 @@ The build is signed with the first code signing identity in your keychain, if yo
 
 Spellify needs **Accessibility** access to read the focused text field and to put corrections into it.
 
-1. Open System Settings, then Privacy & Security, then Accessibility.
+1. Open System Settings, then Privacy & Security, then Accessibility. On macOS 27 this list is called **Device Control and Data Access**.
 2. Switch on **Spellify**.
 
 macOS asks for this the first time Spellify opens. The Spellify menu also has "Allow Accessibility Access…" until it is granted.
@@ -60,7 +60,7 @@ macOS asks for this the first time Spellify opens. The Spellify menu also has "A
 ### Use
 
 1. Click into any text field. To check only part of the text, select that part.
-2. Press **Option+S**.
+2. Press **Control+Command+Shift+S**.
 3. The window opens with the focus on the **Suggestions** list. Move through it with the up and down arrows.
 4. To pick a different suggestion, or to leave a word alone, Tab to **Replace with**, press Space and choose.
 5. Press **Return** to Accept, or **Escape** to cancel. Cancelling changes nothing.
@@ -81,7 +81,7 @@ The **Version** pop-up switches the corrected text between your suggestion choic
 
 The menu bar item also has "My Word List…", "Open at Login" and "Quit Spellify".
 
-Note: while Spellify is running, Option+S no longer types "ß".
+Note: while Spellify is running it takes Control+Command+Shift+S.
 
 ## Windows
 

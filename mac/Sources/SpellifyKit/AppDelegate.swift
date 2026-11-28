@@ -1,4 +1,5 @@
 import AppKit
+import OSLog
 import ServiceManagement
 import SpellifyCore
 
@@ -6,6 +7,8 @@ import SpellifyCore
 @MainActor
 public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let aiKey = "useOnDeviceAI"
+    /// Records what happened after the shortcut, never any text. Read it in Console.
+    private static let log = Logger(subsystem: "app.spellify.mac", category: "shortcut")
 
     private var statusItem: NSStatusItem!
     private var hotKey: HotKey?
@@ -24,7 +27,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
     public override init() { super.init() }
 
     /// `Spellify --self-test`: checks that the bundled app can load its rules, correct text
-    /// and register Option+S, then exits. Reads nothing from other apps.
+    /// and register Control+Command+Shift+S, then exits. Reads nothing from other apps.
     public static func selfTest() -> Int32 {
         do {
             let rules = try RuleEngine(contentsOf: rulesURL())
@@ -36,7 +39,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
             print("rules loaded: \(rules.count)")
             print("correction: \(text) -> \(result)")
             let hotKey = HotKey.summon {}
-            print("Option+S registered: \(hotKey != nil ? "yes" : "no")")
+            print("Control+Command+Shift+S registered: \(hotKey != nil ? "yes" : "no")")
             let delegate = AppDelegate()
             delegate.buildStatusItem()
             let label = delegate.statusItem.button?.accessibilityLabel() ?? "none"
@@ -68,14 +71,16 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
         }
         hotKey = HotKey.summon { [weak self] in MainActor.assumeIsolated { self?.summon() } }
         if hotKey == nil {
-            show(title: "Option+S is not available",
+            show(title: "Control+Command+Shift+S is not available",
                  message: "Another app may be using this shortcut. Quit that app, then open Spellify again.")
         }
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             let handled = MainActor.assumeIsolated { self?.suggestions?.handleCommandReturn(event) ?? false }
             return handled ? nil : event
         }
-        if !MacDesktop.hasAccessibilityPermission { MacDesktop.requestAccessibilityPermission() }
+        let registered = hotKey != nil, allowed = MacDesktop.hasAccessibilityPermission
+        Self.log.notice("started, shortcut registered: \(registered, privacy: .public), access allowed: \(allowed, privacy: .public)")
+        if !allowed { MacDesktop.requestAccessibilityPermission() }
     }
 
     static func rulesURL() throws -> URL {
@@ -85,7 +90,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
         return url
     }
 
-    // MARK: - Option+S
+    // MARK: - Control+Command+Shift+S
 
     private func summon() {
         if let open = suggestions {
@@ -93,16 +98,20 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
             NSApp.activate()
             return
         }
-        guard !busy, let engine else { return }
-        guard MacDesktop.hasAccessibilityPermission else { explainPermission(); return }
+        guard !busy, let engine else { Self.log.notice("shortcut ignored: busy or not ready"); return }
+        let allowed = MacDesktop.hasAccessibilityPermission
+        Self.log.notice("shortcut pressed, access allowed: \(allowed, privacy: .public)")
+        guard allowed else { explainPermission(); return }
         busy = true
         Task {
             defer { busy = false }
             do {
                 let capture = try await session.capture()
+                Self.log.notice("read \(capture.text.utf16.count, privacy: .public) characters from \(capture.app.bundleIdentifier, privacy: .public)")
                 dictionary.load()
                 showSuggestions(for: capture, issues: engine.check(capture.text, startsSentence: capture.startsSentence))
             } catch let error as CaptureError {
+                Self.log.notice("nothing read: \(error.message, privacy: .public)")
                 let app = desktop.frontApp
                 show(title: "Nothing to check", message: error.message)
                 if let app { _ = await desktop.activate(app) }
@@ -130,6 +139,12 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
         }
         suggestions = controller
         controller.present()
+        Self.log.notice("window shown with \(issues.count, privacy: .public) suggestions")
+        Task { [weak controller] in
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            let active = NSApp.isActive, focused = controller?.window?.isKeyWindow ?? false
+            Self.log.notice("window active: \(active, privacy: .public), has keyboard focus: \(focused, privacy: .public)")
+        }
         offerRewrites(for: capture.text, in: controller)
     }
 
@@ -151,9 +166,11 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
             defer { busy = false }
             do {
                 try await session.replace(capture, with: text)
+                Self.log.notice("change applied")
                 Layout.announce("Change applied.")
             } catch {
                 let message = (error as? ReplaceError)?.message ?? error.localizedDescription
+                Self.log.notice("change not applied: \(message, privacy: .public)")
                 let alert = NSAlert()
                 alert.messageText = "The change was not applied"
                 alert.informativeText = message
@@ -181,12 +198,12 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
                 button.title = "Spellify"
             }
             button.setAccessibilityLabel("Spellify")
-            button.toolTip = "Spellify: press Option+S in any text field"
+            button.toolTip = "Spellify: press Control+Command+Shift+S in any text field"
         }
 
         let menu = NSMenu()
         menu.delegate = self
-        let hint = NSMenuItem(title: "Press Option+S in any text field", action: nil, keyEquivalent: "")
+        let hint = NSMenuItem(title: "Press Control+Command+Shift+S in any text field", action: nil, keyEquivalent: "")
         hint.isEnabled = false
         menu.addItem(hint)
         menu.addItem(.separator())
@@ -261,7 +278,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
     private func explainPermission() {
         let alert = NSAlert()
         alert.messageText = "Spellify needs Accessibility access"
-        alert.informativeText = "To read and correct text in other apps, switch Spellify on in System Settings, Privacy & Security, Accessibility. Then press Option+S again."
+        alert.informativeText = "To read and correct text in other apps, switch Spellify on in System Settings, Privacy & Security, Accessibility. On macOS 27 that list is called Device Control and Data Access. Then press Control+Command+Shift+S again."
         alert.addButton(withTitle: "Open Accessibility Settings")
         alert.addButton(withTitle: "Cancel")
         NSApp.activate()

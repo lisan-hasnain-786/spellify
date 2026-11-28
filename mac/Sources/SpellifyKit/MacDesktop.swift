@@ -100,7 +100,7 @@ public final class MacDesktop: Desktop {
         try? await Task.sleep(nanoseconds: UInt64(milliseconds) * 1_000_000)
     }
 
-    /// Synthetic keys must not combine with modifiers the user is still holding from Option+S.
+    /// Synthetic keys must not combine with modifiers the user is still holding from Control+Command+Shift+S.
     private func modifiersReleased() async -> Bool {
         let held: CGEventFlags = [.maskCommand, .maskAlternate, .maskControl, .maskShift]
         for _ in 0..<150 {

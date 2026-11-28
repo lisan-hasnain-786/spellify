@@ -1,7 +1,7 @@
 import AppKit
 import SpellifyCore
 
-/// The window Option+S opens: the corrected text, each suggestion, Accept and Cancel.
+/// The window Control+Command+Shift+S opens: the corrected text, each suggestion, Accept and Cancel.
 @MainActor
 public final class SuggestionWindowController: NSWindowController, NSWindowDelegate, NSTableViewDataSource,
     NSTableViewDelegate, NSTextViewDelegate {
@@ -106,7 +106,7 @@ public final class SuggestionWindowController: NSWindowController, NSWindowDeleg
             buttons,
         ])
 
-        let order: [NSView] = [textView, table, replacement, addButton, versionPopUp, listButton, copyButton, cancelButton, acceptButton]
+        let order: [NSView] = [versionPopUp, textView, table, replacement, addButton, listButton, copyButton, cancelButton, acceptButton]
         for (index, view) in order.enumerated() { view.nextKeyView = order[(index + 1) % order.count] }
         window.initialFirstResponder = issues.isEmpty ? textView : table
         refreshVersions()

@@ -102,9 +102,9 @@ public enum CaptureError: Error, Equatable {
         case .emptyField:
             return "This text field is empty."
         case .tooLong:
-            return "There is too much text to check at once. Select the part you want checked, then press Option+S again."
+            return "There is too much text to check at once. Select the part you want checked, then press Control+Command+Shift+S again."
         case .noText:
-            return "No text was found. Click into a text field or select some text, then press Option+S again."
+            return "No text was found. Click into a text field or select some text, then press Control+Command+Shift+S again."
         }
     }
 }
@@ -121,7 +121,7 @@ public enum ReplaceError: Error, Equatable {
         case .appUnavailable: return "Spellify could not return to the app the text came from. Nothing was changed."
         case .passwordField: return "A password field now has the focus. Nothing was changed."
         case .focusMoved: return "The original text field could not be focused again. Nothing was changed."
-        case .textChanged: return "The text changed after Spellify read it. Nothing was changed. Press Option+S to check it again."
+        case .textChanged: return "The text changed after Spellify read it. Nothing was changed. Press Control+Command+Shift+S to check it again."
         case .notApplied: return "The app did not accept the change as expected. Check the text field."
         }
     }

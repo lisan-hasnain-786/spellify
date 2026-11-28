@@ -50,11 +50,12 @@ final class SuggestionWindowTests: XCTestCase {
     func testEveryControlIsReachableWithTab() {
         let controller = makeController()
         defer { controller.window?.orderOut(nil) }
-        let expected: [NSView] = [controller.textView, controller.table, controller.replacement, controller.addButton,
-                                  controller.versionPopUp, controller.listButton, controller.copyButton,
+        // The same order as on screen, from top to bottom.
+        let expected: [NSView] = [controller.versionPopUp, controller.textView, controller.table, controller.replacement,
+                                  controller.addButton, controller.listButton, controller.copyButton,
                                   controller.cancelButton, controller.acceptButton]
         let window = controller.window!
-        window.makeFirstResponder(controller.textView)
+        window.makeFirstResponder(controller.versionPopUp)
         var visited: [NSView] = []
         for _ in expected {
             press(kVK_Tab, "\t", in: window)
