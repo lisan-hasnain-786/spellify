@@ -200,6 +200,38 @@ public class EndToEndTests
         scene.WaitForText("teh start, the end.");
     }
 
+    /// <summary>
+    /// With "Sentence" chosen, only the sentence at the cursor changes, and every control that
+    /// takes the keyboard has a name for NVDA, JAWS and Narrator to read.
+    /// </summary>
+    [Fact]
+    public void ChecksTheSentenceAtTheCursorAndNamesEveryControl()
+    {
+        var setting = new Spellify.Core.ScopeSetting();
+        var before = setting.Load();
+        setting.Save(Spellify.Core.CheckScope.Sentence);
+        try
+        {
+            using var scene = new Scene("teh first. I has teh cat. teh last.");
+            scene.Focus(18);
+            scene.PressShortcut();
+            var window = scene.WaitForWindow("2 suggestions");
+            var controls = window.FindAll(TreeScope.Descendants,
+                    new PropertyCondition(AutomationElement.IsKeyboardFocusableProperty, true))
+                .Cast<AutomationElement>().Where(item => item.Current.ControlType != ControlType.ListItem)
+                .Select(item => item.Current).ToList();
+            Assert.All(controls, control => Assert.False(string.IsNullOrWhiteSpace(control.Name),
+                $"{control.ControlType.ProgrammaticName} has no name"));
+            var names = controls.Select(control => control.Name).ToList();
+            foreach (var expected in new[] { "Check", "Corrected text", "Suggestions", "Replace with", "Cancel", "Accept" })
+                Assert.Contains(expected, names);
+            Thread.Sleep(500);
+            Native.Press(Return);
+            scene.WaitForText("teh first. I have the cat. teh last.");
+        }
+        finally { setting.Save(before); }
+    }
+
     [Fact]
     public void PasswordFieldIsRefused()
     {
