@@ -12,7 +12,7 @@ A spelling, grammar and word-choice checker for Mac and Windows that only appear
 
 ## Download
 
-Ready-made builds for both systems are on the [Releases page](https://github.com/raja-763/spellify/releases).
+Ready-made builds for both systems are on the [Releases page](https://github.com/lisan-hasnain-786/spellify/releases).
 
 ## Choose what gets checked
 
