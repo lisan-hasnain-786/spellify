@@ -12,7 +12,7 @@ A spelling, grammar and word-choice checker that only appears when you ask for i
 
 ## Download
 
-Ready-made builds for both systems are on the [Releases page](https://github.com/raja-763/spellify/releases). The repository is private, so sign in to GitHub with an account that has access.
+Ready-made builds for both systems are on the [Releases page](https://github.com/raja-763/spellify/releases).
 
 ## Privacy
 
