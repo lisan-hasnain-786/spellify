@@ -1,6 +1,6 @@
 # Spellify
 
-A spelling, grammar and word-choice checker that only appears when you ask for it. Put the cursor in a text field, press the shortcut, review the suggestions in a window, then Accept or cancel. Nothing watches your typing and nothing pops up on its own.
+A spelling, grammar and word-choice checker for Mac and Windows that only appears when you ask for it. Put the cursor in a text field, press the shortcut, review the suggestions in a window, then Accept or cancel. Check a word, sentence, line, paragraph or the whole text. It is built to be used from the keyboard and with a screen reader. Nothing watches your typing and nothing pops up on its own.
 
 | | Mac | Windows |
 |---|---|---|
@@ -13,6 +13,21 @@ A spelling, grammar and word-choice checker that only appears when you ask for i
 ## Download
 
 Ready-made builds for both systems are on the [Releases page](https://github.com/raja-763/spellify/releases).
+
+## Choose what gets checked
+
+- **With text selected**, only the selection is checked.
+- **With nothing selected**, Spellify checks the part you chose in the menu bar or tray menu, "Check when nothing is selected": **Whole text** (the starting setting), **Paragraph**, **Line**, **Sentence** or **Word**, around the cursor.
+- In the window, the **Check** box switches between these for the text you are working on, without changing the menu setting.
+
+| Choice | What it means |
+|---|---|
+| Word | The word at the cursor, or the one just before it |
+| Sentence | Up to the next full stop, question mark or exclamation mark, within one line |
+| Line | Text between two line breaks. A long line that wraps on screen counts as one line |
+| Paragraph | Neighbouring lines with no blank line between them |
+
+The Check box appears only when the app tells Spellify where the cursor is. Otherwise, such as in some web editors and in word processors, the whole text or your selection is used.
 
 ## Privacy
 
@@ -59,7 +74,7 @@ macOS asks for this the first time Spellify opens. The Spellify menu also has "A
 
 ### Use
 
-1. Click into any text field. To check only part of the text, select that part.
+1. Click into any text field. To check particular text, select it. Otherwise the cursor position decides, as described in "Choose what gets checked".
 2. Press **Control+Command+Shift+S**.
 3. The window opens with the focus on the **Suggestions** list. Move through it with the up and down arrows.
 4. To pick a different suggestion, or to leave a word alone, Tab to **Replace with**, press Space and choose.
@@ -79,7 +94,7 @@ The **Corrected text** box can be edited before you accept. Changing a suggestio
 
 The **Version** pop-up switches the corrected text between your suggestion choices, the original, and, when the on-device model is available, an AI proofread and a clearer wording. These arrive a few seconds after the window opens and VoiceOver announces them. They are never applied unless you choose one and accept. Check them carefully: the model can change your meaning. Turn them off with "On-Device AI Rewrites" in the Spellify menu.
 
-The menu bar item also has "My Word List…", "Open at Login" and "Quit Spellify".
+The menu bar item also has "Check When Nothing Is Selected", "My Word List…", "Open at Login" and "Quit Spellify".
 
 Note: while Spellify is running it takes Control+Command+Shift+S.
 
@@ -122,6 +137,7 @@ No permission prompt is needed. Windows does not let an ordinary app type into a
 | Enter | Accept. On a focused button, presses that button. In the corrected text, types a new line. |
 | Control+Enter | Accept from anywhere in the window |
 | Escape | Cancel |
+| Alt+K | Check: word, sentence, line, paragraph or whole text |
 | Alt+C | Corrected text |
 | Alt+S | Suggestions list |
 | Alt+R | Replace with |
@@ -130,7 +146,13 @@ No permission prompt is needed. Windows does not let an ordinary app type into a
 | Alt+P | Copy the corrected text |
 | Alt+A | Accept |
 
-To reach the tray icon from the keyboard, press Windows+B, use the arrow keys to find **Spellify**, then press Shift+F10 or the Applications key. The menu has "My word list", "Start with Windows" and "Exit".
+To reach the tray icon from the keyboard, press Windows+B, use the arrow keys to find **Spellify**, then press Shift+F10 or the Applications key. The menu has "Check when nothing is selected", "My word list", "Start with Windows" and "Exit".
+
+### NVDA, JAWS and Narrator
+
+The window uses standard Windows controls, each with a name, and can be used with the keyboard alone. Spellify asks the screen reader to announce results such as a change of what is being checked. An automated test confirms that the controls in the running app have names. Speech from NVDA, JAWS and Narrator has not been tested; please report anything that is silent or unclear.
+
+After fixing a word, sentence, line or paragraph on Windows, the cursor may move to the end of the text box, because Spellify puts the whole box back with only that part changed. A text box longer than 20,000 characters needs a selection.
 
 Note: Control+Shift+S is "Save As" in many programs. While Spellify is running it takes that shortcut.
 
@@ -159,6 +181,7 @@ It is a plain text file, one word per line:
 ## Development
 
 - `shared/rules.json` holds the grammar rules used by both apps.
+- `shared/scope-cases.json` holds cursor positions and the word, sentence, line or paragraph expected there.
 - `shared/test-cases.json` holds sentences and their expected corrections. Both test suites run them. Add a case whenever you change a rule, including a correct sentence that must stay unchanged.
 
 Mac tests:
