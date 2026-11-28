@@ -75,12 +75,32 @@ internal sealed class WindowsDesktop : IDesktop, IDisposable
             hasSelection = ranges.Length > 0 && ranges[0].GetText(1).Length > 0;
         }
 
+        // Read a little past the limit, so that text which is too long is never mistaken for all of it.
+        const int most = TextSession.CharacterLimit * 2 + 10;
         string? content = null;
         if (plain)
-            content = value != null ? value.Current.Value
-                : text?.DocumentRange.GetText(TextSession.CharacterLimit * 2);
+            content = value != null ? value.Current.Value : text?.DocumentRange.GetText(most);
 
-        return new FieldInfo(id, false, plain, rich, hasSelection, content, element);
+        var caret = plain && hasSelection == false && text != null ? CaretPosition(text, most) : null;
+        return new FieldInfo(id, false, plain, rich, hasSelection, content, element, caret);
+    }
+
+    /// <summary>The number of characters before the cursor, or null if the app does not say.</summary>
+    private static int? CaretPosition(TextPattern text, int most)
+    {
+        try
+        {
+            var selection = text.GetSelection();
+            if (selection.Length == 0) return null;
+            var before = text.DocumentRange.Clone();
+            before.MoveEndpointByRange(TextPatternRangeEndpoint.End, selection[0], TextPatternRangeEndpoint.Start);
+            return TextSession.Normalise(before.GetText(most)).Length;
+        }
+        catch (Exception error) when (error is InvalidOperationException or ArgumentException
+            or System.Runtime.InteropServices.COMException or NotSupportedException)
+        {
+            return null;
+        }
     }
 
     public async Task<bool> ActivateAsync(SourceApp app)

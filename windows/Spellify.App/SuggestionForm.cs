@@ -11,12 +11,14 @@ namespace Spellify.App;
 /// <summary>The window Control+Shift+S opens: the corrected text, each suggestion, Accept and Cancel.</summary>
 internal sealed class SuggestionForm : Form
 {
-    private readonly string _original;
+    private string _original;
+    private CheckScope? _checking;
     private List<Issue> _issues;
     private List<int?> _choices;
     private bool _updating;
 
     internal readonly Label Summary = Ui.Label("");
+    internal readonly ComboBox Check = new() { DropDownStyle = ComboBoxStyle.DropDownList, AccessibleName = "Check" };
     internal readonly TextBox Corrected = new()
     {
         Multiline = true, AcceptsReturn = true, ScrollBars = ScrollBars.Vertical, AccessibleName = "Corrected text",
@@ -41,10 +43,14 @@ internal sealed class SuggestionForm : Form
 
     public event Action<string>? AddWord;
     public event Action? ShowWordList;
+    /// <summary>The user picked another part of the text in the "Check" box.</summary>
+    public event Action<CheckScope>? ChangeScope;
 
-    public SuggestionForm(string original, IEnumerable<Issue> issues)
+    /// <param name="checking">The part being checked, or null if there is no choice, as with a selection.</param>
+    public SuggestionForm(string original, IEnumerable<Issue> issues, CheckScope? checking = null)
     {
         _original = original;
+        _checking = checking;
         _issues = issues.ToList();
         _choices = Corrector.DefaultChoices(_issues);
 
@@ -64,12 +70,23 @@ internal sealed class SuggestionForm : Form
         for (var i = 0; i < order.Length; i++) order[i].TabIndex = i;
         buttons.Controls.AddRange(order);
 
-        Ui.Column(this,
-            (Summary, 0),
+        var rows = new List<(Control, float)> { (Summary, 0) };
+        if (checking != null)
+        {
+            foreach (var scope in Enum.GetValues<CheckScope>()) Check.Items.Add(scope.Title());
+            Check.AccessibleDescription = "How much of the text around the cursor to check.";
+            Check.SelectedIndex = (int)checking.Value;
+            rows.Add((Ui.Label("Chec&k:"), 0));
+            rows.Add((Check, 0));
+        }
+        rows.AddRange(new (Control, float)[]
+        {
             (Ui.Label("&Corrected text:"), 0), (Corrected, 40),
             (Ui.Label("&Suggestions:"), 0), (Suggestions, 60),
             (Ui.Label("&Replace with:"), 0), (Replacement, 0),
-            (Explanation, 0), (AddButton, 0), (buttons, 0));
+            (Explanation, 0), (AddButton, 0), (buttons, 0),
+        });
+        Ui.Column(this, rows.ToArray());
 
         AcceptButton = AcceptAction;
         CancelButton = CancelAction;
@@ -81,6 +98,10 @@ internal sealed class SuggestionForm : Form
         Suggestions.SelectedIndexChanged += (_, _) => { if (!_updating) ShowSelection(); };
         Replacement.SelectedIndexChanged += (_, _) => { if (!_updating) Choose(); };
         Corrected.TextChanged += (_, _) => UpdateAccept();
+        Check.SelectedIndexChanged += (_, _) =>
+        {
+            if (!_updating && _checking != (CheckScope)Check.SelectedIndex) ChangeScope?.Invoke((CheckScope)Check.SelectedIndex);
+        };
 
         RebuildText();
         Reload(0);
@@ -101,6 +122,35 @@ internal sealed class SuggestionForm : Form
         // Return types a new line in the corrected text, so Control+Return accepts from anywhere.
         if (keys == (Keys.Control | Keys.Return)) { AcceptChange(); return true; }
         return base.ProcessCmdKey(ref message, keys);
+    }
+
+    /// <summary>Replaces what is being checked, after the user picks another part of the text.</summary>
+    public void ShowText(string original, IEnumerable<Issue> issues, CheckScope checking)
+    {
+        _original = original;
+        _checking = checking;
+        _issues = issues.ToList();
+        _choices = Corrector.DefaultChoices(_issues);
+        SelectScope();
+        RebuildText();
+        Reload(0);
+        Ui.Announce(Summary, $"Checking: {checking.Title()}. {Summary.Text}");
+    }
+
+    /// <summary>Says why another part of the text could not be checked, and keeps the current one.</summary>
+    public void RejectScope(string message)
+    {
+        SelectScope();
+        Summary.Text = message;
+        Ui.Announce(Summary, message);
+    }
+
+    private void SelectScope()
+    {
+        if (_checking is not CheckScope scope || Check.Items.Count == 0) return;
+        _updating = true;
+        Check.SelectedIndex = (int)scope;
+        _updating = false;
     }
 
     internal void AcceptChange()

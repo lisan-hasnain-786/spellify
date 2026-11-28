@@ -14,6 +14,7 @@ internal sealed class FakeDesktop : IDesktop
     public string Id = "1";
     public string Process = "editor";
     public int Copies, SelectAlls;
+    public int? Caret;
     public List<string> Pastes = new();
 
     public FakeDesktop(string text = "") { Text = text; Start = text.Length; }
@@ -21,7 +22,8 @@ internal sealed class FakeDesktop : IDesktop
     public SourceApp? ForegroundApp => new((nint)1, Process);
 
     public Task<FieldInfo?> FocusedFieldAsync() => Task.FromResult(HasField
-        ? new FieldInfo(Id, Password, Plain && !Password, Rich, Length > 0, Readable && !Password && Plain ? Text : null)
+        ? new FieldInfo(Id, Password, Plain && !Password, Rich, Length > 0, Readable && !Password && Plain ? Text : null,
+            Caret: Length == 0 && Caret is int caret ? TextSession.Normalise(Text[..caret]).Length : null)
         : null);
 
     public Task<bool> ActivateAsync(SourceApp app) => Task.FromResult(CanActivate);

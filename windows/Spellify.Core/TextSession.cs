@@ -8,8 +8,9 @@ public sealed record SourceApp(nint Window, string ProcessName);
 /// <param name="IsRichDocument">A document editor, where replacing everything would lose formatting.</param>
 /// <param name="HasSelection">Null when the app does not say.</param>
 /// <param name="Text">The element's whole text, if it can be read. Always null for password fields.</param>
+/// <param name="Caret">Where the cursor is when nothing is selected, counted with \n line endings.</param>
 public sealed record FieldInfo(string Id, bool IsPassword, bool IsPlainField, bool IsRichDocument,
-    bool? HasSelection, string? Text, object? Handle = null);
+    bool? HasSelection, string? Text, object? Handle = null, int? Caret = null);
 
 /// <summary>Everything Spellify does to other apps. Tests substitute a fake.</summary>
 public interface IDesktop
@@ -36,10 +37,32 @@ public enum CaptureScope
     WholeField,
     /// <summary>The whole contents of a text box, obtained by selecting all and copying.</summary>
     CopiedAll,
+    /// <summary>A word, sentence, line or paragraph of a text box, around the cursor.</summary>
+    Part,
 }
 
 /// <summary>Text read from another app. Text always uses \n line endings.</summary>
-public sealed record Capture(SourceApp App, FieldInfo? Field, string Text, CaptureScope Scope);
+/// <param name="FullText">The text box's whole contents, if another part of it can be chosen.</param>
+/// <param name="Offset">Where Text starts within FullText.</param>
+/// <param name="Caret">Where the cursor was within FullText.</param>
+public sealed record Capture(SourceApp App, FieldInfo? Field, string Text, CaptureScope Scope,
+    string? FullText = null, int Offset = 0, int? Caret = null)
+{
+    /// <summary>True if the user can switch between word, sentence, line, paragraph and whole text.</summary>
+    public bool CanChangeScope => FullText != null && Caret != null;
+
+    /// <summary>False when the text may begin part of the way through a sentence.</summary>
+    public bool StartsSentence
+    {
+        get
+        {
+            if (Scope == CaptureScope.Selection) return false;
+            if (Scope != CaptureScope.Part || FullText == null) return true;
+            var before = FullText[..Offset].TrimEnd();
+            return before.Length == 0 || ".!?".Contains(before[^1]);
+        }
+    }
+}
 
 public enum CaptureProblem { PasswordField, Terminal, EmptyField, TooLong, SelectText, NoText }
 
@@ -87,7 +110,11 @@ public sealed class TextSession(IDesktop desktop)
 
     public static string Normalise(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n');
 
-    public async Task<Capture> CaptureAsync()
+    /// <summary>
+    /// Reads the selection. With nothing selected, reads the part of a text box named by
+    /// <paramref name="checking"/> around the cursor, or the whole box if the cursor is unknown.
+    /// </summary>
+    public async Task<Capture> CaptureAsync(CheckScope checking = CheckScope.WholeText)
     {
         var app = desktop.ForegroundApp ?? throw new CaptureException(CaptureProblem.NoText);
         if (Terminals.Contains(app.ProcessName)) throw new CaptureException(CaptureProblem.Terminal);
@@ -108,7 +135,10 @@ public sealed class TextSession(IDesktop desktop)
             if (field.Text != null)
             {
                 if (field.Text.Length == 0) throw new CaptureException(CaptureProblem.EmptyField);
-                return Make(app, field, field.Text, CaptureScope.WholeField);
+                var whole = Make(app, field, field.Text, CaptureScope.WholeField);
+                if (field.Caret is not int caret || field.HasSelection != false) return whole;
+                whole = whole with { FullText = whole.Text, Caret = caret };
+                return checking == CheckScope.WholeText ? whole : Narrow(whole, checking);
             }
             await desktop.SelectAllAsync();
             var all = await desktop.CopySelectionAsync();
@@ -116,6 +146,19 @@ public sealed class TextSession(IDesktop desktop)
             if (!string.IsNullOrEmpty(all)) return Make(app, field, all, CaptureScope.CopiedAll);
         }
         throw new CaptureException(field is { IsRichDocument: true } ? CaptureProblem.SelectText : CaptureProblem.NoText);
+    }
+
+    /// <summary>The same text box, checking a different part of it around the same cursor position.</summary>
+    public Capture Narrow(Capture capture, CheckScope checking)
+    {
+        if (capture.FullText is not string full || capture.Caret is not int caret)
+            throw new CaptureException(CaptureProblem.NoText);
+        if (checking == CheckScope.WholeText)
+            return capture with { Text = full, Scope = CaptureScope.WholeField, Offset = 0 };
+        var found = checking.Range(full, Math.Clamp(caret, 0, full.Length))
+            ?? throw new CaptureException(CaptureProblem.EmptyField);
+        var (start, length) = found;
+        return capture with { Text = full.Substring(start, length), Scope = CaptureScope.Part, Offset = start };
     }
 
     private static Capture Make(SourceApp app, FieldInfo? field, string text, CaptureScope scope)
@@ -148,28 +191,36 @@ public sealed class TextSession(IDesktop desktop)
         }
         else
         {
-            if (capture.Scope == CaptureScope.WholeField && !Same(field?.Text, capture.Text))
+            if (capture.Scope != CaptureScope.CopiedAll && !Same(field?.Text, Before(capture)))
                 throw new ReplaceException(ReplaceProblem.TextChanged);
             await desktop.SelectAllAsync();
         }
 
         var current = await desktop.CopySelectionAsync();
-        if (!Same(current, capture.Text))
+        if (!Same(current, Before(capture)))
         {
             if (capture.Scope != CaptureScope.Selection) await desktop.CollapseSelectionAsync();
             throw new ReplaceException(ReplaceProblem.TextChanged);
         }
-        if (!await desktop.PasteAsync(corrected)) throw new ReplaceException(ReplaceProblem.NotApplied);
+        // For part of a text box, the box is replaced with its own text, changed only in that part.
+        var replacement = capture.Scope == CaptureScope.Part
+            ? Before(capture)[..capture.Offset] + corrected + Before(capture)[(capture.Offset + capture.Text.Length)..]
+            : corrected;
+        if (!await desktop.PasteAsync(replacement)) throw new ReplaceException(ReplaceProblem.NotApplied);
 
-        if (capture.Scope != CaptureScope.WholeField) return;
+        if (capture.Scope is not (CaptureScope.WholeField or CaptureScope.Part)) return;
         for (var attempt = 0; attempt < 10; attempt++)
         {
             var after = await desktop.FocusedFieldAsync();
-            if (after?.Text == null || Same(after.Text, corrected)) return;
+            if (after?.Text == null || Same(after.Text, replacement)) return;
             await desktop.PauseAsync(100);
         }
         throw new ReplaceException(ReplaceProblem.NotApplied);
     }
+
+    /// <summary>What the text box, or the selection, should still contain.</summary>
+    private static string Before(Capture capture) =>
+        capture.Scope == CaptureScope.Part ? capture.FullText! : capture.Text;
 
     private static void RefusePassword(FieldInfo? field)
     {

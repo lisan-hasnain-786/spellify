@@ -63,14 +63,20 @@ public struct Capture {
     public var scope: Scope
     /// The field's full value when the text was read, if available.
     public var fullValue: String?
+    /// Where the cursor was when nothing was selected. Allows another part of the text to be chosen.
+    public var cursor: Int?
 
-    public init(app: SourceApp, field: TextField?, text: String, scope: Scope, fullValue: String?) {
+    public init(app: SourceApp, field: TextField?, text: String, scope: Scope, fullValue: String?, cursor: Int? = nil) {
         self.app = app
         self.field = field
         self.text = text
         self.scope = scope
         self.fullValue = fullValue
+        self.cursor = cursor
     }
+
+    /// True if the user can switch between word, sentence, line, paragraph and whole text.
+    public var canChangeScope: Bool { cursor != nil && fullValue != nil }
 
     /// False when the text may begin part of the way through a sentence.
     public var startsSentence: Bool {
@@ -145,7 +151,9 @@ public final class TextSession {
         self.desktop = desktop
     }
 
-    public func capture() async throws -> Capture {
+    /// Reads the selection. With nothing selected, reads the part of the field named by `checking`
+    /// around the cursor, or the whole field if the app does not say where the cursor is.
+    public func capture(checking: CheckScope = .wholeText) async throws -> Capture {
         guard let app = desktop.frontApp else { throw CaptureError.noText }
         if Self.terminals.contains(app.bundleIdentifier) { throw CaptureError.terminal(app.name) }
         if desktop.secureInputEnabled { throw CaptureError.passwordField }
@@ -162,8 +170,14 @@ public final class TextSession {
             // An empty selected range means nothing is selected, so check the whole field.
             if Self.textRoles.contains(field.role), let value, (field.selectedRange?.length ?? 0) == 0 {
                 if value.isEmpty { throw CaptureError.emptyField }
-                try checkLength(value)
-                return Capture(app: app, field: field, text: value, scope: .wholeField, fullValue: value)
+                let cursor = field.selectedRange?.location
+                let whole = Capture(app: app, field: field, text: value, scope: .wholeField, fullValue: value,
+                                    cursor: cursor)
+                guard cursor != nil, checking != .wholeText else {
+                    try checkLength(value)
+                    return whole
+                }
+                return try narrow(whole, to: checking)
             }
         }
 
@@ -181,6 +195,23 @@ public final class TextSession {
             }
         }
         throw CaptureError.noText
+    }
+
+    /// The same field, checking a different part of it around the same cursor position.
+    public func narrow(_ capture: Capture, to checking: CheckScope) throws -> Capture {
+        guard let value = capture.fullValue, let cursor = capture.cursor else { throw CaptureError.noText }
+        var result = capture
+        if checking == .wholeText {
+            result.text = value
+            result.scope = .wholeField
+        } else {
+            guard let range = checking.range(in: value, at: cursor),
+                  let part = substring(value, range) else { throw CaptureError.emptyField }
+            result.text = part
+            result.scope = .selection(range)
+        }
+        try checkLength(result.text)
+        return result
     }
 
     private func checkLength(_ text: String) throws {

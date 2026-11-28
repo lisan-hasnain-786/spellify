@@ -15,6 +15,7 @@ internal sealed class TrayApp : ApplicationContext
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
     private readonly PersonalDictionary _dictionary = new();
+    private readonly ScopeSetting _scope = new();
     private readonly WindowsDesktop _desktop = new();
     private readonly TextSession _session;
     private readonly CheckEngine _engine;
@@ -32,6 +33,7 @@ internal sealed class TrayApp : ApplicationContext
         var menu = new ContextMenuStrip();
         menu.Items.Add(new ToolStripMenuItem("Press Control+Shift+S in any text field") { Enabled = false });
         menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add(ScopeMenu());
         menu.Items.Add("&My word list...", null, (_, _) => OpenWordList());
         var startup = new ToolStripMenuItem("Start with &Windows") { Checked = StartsWithWindows() };
         startup.Click += (_, _) => startup.Checked = SetStartsWithWindows(!startup.Checked);
@@ -70,7 +72,7 @@ internal sealed class TrayApp : ApplicationContext
         var source = _desktop.ForegroundApp;
         try
         {
-            var capture = await _session.CaptureAsync();
+            var capture = await _session.CaptureAsync(_scope.Load());
             _dictionary.Load();
             ShowSuggestions(capture);
         }
@@ -88,9 +90,18 @@ internal sealed class TrayApp : ApplicationContext
 
     private void ShowSuggestions(Capture capture)
     {
-        // A selection may begin part of the way through a sentence.
-        var issues = _engine.Check(capture.Text, startsSentence: capture.Scope != CaptureScope.Selection);
-        var form = new SuggestionForm(capture.Text, issues);
+        var issues = _engine.Check(capture.Text, startsSentence: capture.StartsSentence);
+        var form = new SuggestionForm(capture.Text, issues, capture.CanChangeScope ? _scope.Load() : null);
+        form.ChangeScope += checking =>
+        {
+            try
+            {
+                var next = _session.Narrow(capture, checking);
+                capture = next;
+                form.ShowText(next.Text, _engine.Check(next.Text, startsSentence: next.StartsSentence), checking);
+            }
+            catch (CaptureException error) { form.RejectScope(error.Message); }
+        };
         form.AddWord += word =>
         {
             try { _dictionary.Add(word); }
@@ -117,6 +128,30 @@ internal sealed class TrayApp : ApplicationContext
         };
         _suggestions = form;
         form.Show();
+    }
+
+    private ToolStripMenuItem ScopeMenu()
+    {
+        var menu = new ToolStripMenuItem("Check when &nothing is selected");
+        foreach (var scope in Enum.GetValues<CheckScope>())
+        {
+            var item = new ToolStripMenuItem(scope.Title()) { Tag = scope };
+            item.Click += (_, _) =>
+            {
+                try { _scope.Save(scope); }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+                {
+                    Tell("The setting could not be saved", error.Message);
+                }
+            };
+            menu.DropDownItems.Add(item);
+        }
+        menu.DropDownOpening += (_, _) =>
+        {
+            var chosen = _scope.Load();
+            foreach (ToolStripMenuItem item in menu.DropDownItems) item.Checked = (CheckScope)item.Tag! == chosen;
+        };
+        return menu;
     }
 
     private async System.Threading.Tasks.Task ApplyAsync(Capture capture, string text)

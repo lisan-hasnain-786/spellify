@@ -10,8 +10,12 @@ public final class SuggestionWindowController: NSWindowController, NSWindowDeleg
     public var onCancel: (() -> Void)?
     public var onAddWord: ((String) -> Void)?
     public var onShowWordList: (() -> Void)?
+    /// Called when the user picks another part of the text in the "Check" menu.
+    public var onChangeScope: ((CheckScope) -> Void)?
 
-    public let originalText: String
+    public private(set) var originalText: String
+    /// The part of the text being checked, or nil if there is no choice, as with a selection.
+    public private(set) var checking: CheckScope?
     public private(set) var issues: [Issue]
     public private(set) var choices: [Int?]
     private var versions: [(title: String, text: String)] = []
@@ -23,6 +27,7 @@ public final class SuggestionWindowController: NSWindowController, NSWindowDeleg
     let replacement = KeyPopUpButton(frame: .zero, pullsDown: false)
     let explanation = NSTextField(wrappingLabelWithString: "")
     let versionPopUp = KeyPopUpButton(frame: .zero, pullsDown: false)
+    let scopePopUp = KeyPopUpButton(frame: .zero, pullsDown: false)
     private(set) var addButton: KeyButton!
     private(set) var listButton: KeyButton!
     private(set) var copyButton: KeyButton!
@@ -32,8 +37,9 @@ public final class SuggestionWindowController: NSWindowController, NSWindowDeleg
     /// The text Accept will put back.
     public var correctedText: String { textView.string }
 
-    public init(text: String, issues: [Issue]) {
+    public init(text: String, issues: [Issue], checking: CheckScope? = nil) {
         originalText = text
+        self.checking = checking
         self.issues = issues
         choices = Corrector.defaultChoices(for: issues)
         let window = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 560, height: 580),
@@ -76,6 +82,12 @@ public final class SuggestionWindowController: NSWindowController, NSWindowDeleg
         versionPopUp.target = self
         versionPopUp.action = #selector(chooseVersion(_:))
         versionPopUp.setAccessibilityLabel("Version")
+        scopePopUp.target = self
+        scopePopUp.action = #selector(chooseScope(_:))
+        scopePopUp.setAccessibilityLabel("Check")
+        scopePopUp.setAccessibilityHelp("How much of the text around the cursor to check.")
+        scopePopUp.addItems(withTitles: CheckScope.allCases.map(\.title))
+        selectScope()
 
         addButton = Layout.button("Add to My List", target: self, action: #selector(addWord(_:)))
         addButton.keyEquivalent = "d"
@@ -97,8 +109,8 @@ public final class SuggestionWindowController: NSWindowController, NSWindowDeleg
         let buttons = NSStackView(views: [listButton, copyButton, spacer, cancelButton, acceptButton])
         buttons.orientation = .horizontal
 
-        Layout.fill(window, with: [
-            summary,
+        let scopeViews: [NSView] = checking == nil ? [] : [Layout.label("Check"), scopePopUp]
+        Layout.fill(window, with: [summary] + scopeViews + [
             Layout.label("Version"), versionPopUp,
             Layout.label("Corrected text"), Layout.scroll(textView, minHeight: 110),
             Layout.label("Suggestions"), Layout.scroll(table, minHeight: 130),
@@ -106,7 +118,8 @@ public final class SuggestionWindowController: NSWindowController, NSWindowDeleg
             buttons,
         ])
 
-        let order: [NSView] = [versionPopUp, textView, table, replacement, addButton, listButton, copyButton, cancelButton, acceptButton]
+        let first: [NSView] = checking == nil ? [] : [scopePopUp]
+        let order: [NSView] = first + [versionPopUp, textView, table, replacement, addButton, listButton, copyButton, cancelButton, acceptButton]
         for (index, view) in order.enumerated() { view.nextKeyView = order[(index + 1) % order.count] }
         window.initialFirstResponder = issues.isEmpty ? textView : table
         refreshVersions()
@@ -122,9 +135,42 @@ public final class SuggestionWindowController: NSWindowController, NSWindowDeleg
         Layout.announce(summary.stringValue)
     }
 
+    /// Replaces what is being checked, after the user picks another part of the text.
+    public func load(text: String, issues: [Issue], checking: CheckScope) {
+        originalText = text
+        self.issues = issues
+        self.checking = checking
+        choices = Corrector.defaultChoices(for: issues)
+        versions = []
+        versionPopUp.selectItem(at: 0)
+        refreshVersions()
+        selectScope()
+        reload(selecting: 0)
+        rebuildText()
+        Layout.announce("Checking: \(checking.title). \(summary.stringValue)")
+    }
+
+    /// Says why another part of the text could not be checked, and keeps the current one.
+    public func rejectScope(_ message: String) {
+        selectScope()
+        Layout.announce(message)
+        summary.stringValue = message
+    }
+
+    private func selectScope() {
+        if let checking, let index = CheckScope.allCases.firstIndex(of: checking) { scopePopUp.selectItem(at: index) }
+    }
+
+    @objc func chooseScope(_ sender: Any?) {
+        let index = scopePopUp.indexOfSelectedItem
+        guard CheckScope.allCases.indices.contains(index), CheckScope.allCases[index] != checking else { return }
+        onChangeScope?(CheckScope.allCases[index])
+    }
+
     /// Adds a whole-text alternative to the Version menu without changing the current text.
-    public func addVersion(title: String, text: String) {
-        guard text != originalText, text != correctedText, !versions.contains(where: { $0.text == text }) else { return }
+    /// `source` is the text it was made from, which may no longer be the one being checked.
+    public func addVersion(title: String, text: String, for source: String? = nil) {
+        guard source == nil || source == originalText, text != originalText, text != correctedText, !versions.contains(where: { $0.text == text }) else { return }
         versions.append((title, text))
         refreshVersions()
         Layout.announce("\(title) is ready in the Version menu.")

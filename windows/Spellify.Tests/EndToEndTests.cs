@@ -33,6 +33,20 @@ public class EndToEndTests
         Assert.True(field is { IsPlainField: true, Text: "some text" }, $"{description}; {field}");
     }
 
+    /// <summary>Checking a word or sentence depends on the real text box saying where the cursor is.</summary>
+    [Theory]
+    [InlineData(false, "one two three", 5)]
+    [InlineData(true, "one two\r\nthree four\r\nfive", 14)]
+    public void TextBoxesSayWhereTheCursorIs(bool multiline, string text, int cursor)
+    {
+        using var scene = new Scene(text, multiline: multiline, startSpellify: false);
+        scene.Focus(cursor);
+        using var desktop = new DesktopOnStaThread();
+        var field = desktop.FocusedField();
+        var expected = text[..cursor].Replace("\r\n", "\n").Length;
+        Assert.True(field?.Caret == expected, $"expected {expected}; {field}");
+    }
+
     private sealed class DesktopOnStaThread : IDisposable
     {
         public Spellify.Core.FieldInfo? FocusedField()

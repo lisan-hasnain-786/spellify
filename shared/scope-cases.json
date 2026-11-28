@@ -1,0 +1,182 @@
+[
+  {
+    "scope": "word",
+    "text": "I has teh| cat",
+    "expected": "teh"
+  },
+  {
+    "scope": "word",
+    "text": "I has teh |cat",
+    "expected": "cat"
+  },
+  {
+    "scope": "word",
+    "text": "I has teh cat |",
+    "expected": "cat"
+  },
+  {
+    "scope": "word",
+    "text": "Say |hello, world",
+    "expected": "hello"
+  },
+  {
+    "scope": "word",
+    "text": "hello,| world",
+    "expected": "hello"
+  },
+  {
+    "scope": "word",
+    "text": "I don't| know",
+    "expected": "don't"
+  },
+  {
+    "scope": "word",
+    "text": "naïve café|",
+    "expected": "café"
+  },
+  {
+    "scope": "word",
+    "text": "a well-known| fact",
+    "expected": "well-known"
+  },
+  {
+    "scope": "word",
+    "text": "wow 👍|",
+    "expected": "wow"
+  },
+  {
+    "scope": "word",
+    "text": "hi 👍 there|",
+    "expected": "there"
+  },
+  {
+    "scope": "word",
+    "text": "  |  ",
+    "expected": null
+  },
+  {
+    "scope": "sentence",
+    "text": "One thing. Two thngs| here. Three.",
+    "expected": "Two thngs here."
+  },
+  {
+    "scope": "sentence",
+    "text": "One thing. Two.|",
+    "expected": "Two."
+  },
+  {
+    "scope": "sentence",
+    "text": "One thing. |Two.",
+    "expected": "Two."
+  },
+  {
+    "scope": "sentence",
+    "text": "One thing.| Two.",
+    "expected": "One thing."
+  },
+  {
+    "scope": "sentence",
+    "text": "Use e.g. this| one. Done.",
+    "expected": "Use e.g. this one."
+  },
+  {
+    "scope": "sentence",
+    "text": "It costs 3.5 dollars|. Ok.",
+    "expected": "It costs 3.5 dollars."
+  },
+  {
+    "scope": "sentence",
+    "text": "Dr. Smith is heer|",
+    "expected": "Dr. Smith is heer"
+  },
+  {
+    "scope": "sentence",
+    "text": "He said \"Stop!\" Then| left.",
+    "expected": "Then left."
+  },
+  {
+    "scope": "sentence",
+    "text": "First line\nsecond| line",
+    "expected": "second line"
+  },
+  {
+    "scope": "sentence",
+    "text": "Done. \n\n|",
+    "expected": "Done."
+  },
+  {
+    "scope": "sentence",
+    "text": "Is it| you? Yes.",
+    "expected": "Is it you?"
+  },
+  {
+    "scope": "sentence",
+    "text": "I 👍 it. So| good.",
+    "expected": "So good."
+  },
+  {
+    "scope": "line",
+    "text": "top\nmidle| line\nbottom",
+    "expected": "midle line"
+  },
+  {
+    "scope": "line",
+    "text": "top\n\n|",
+    "expected": "top"
+  },
+  {
+    "scope": "line",
+    "text": "  indented| text  ",
+    "expected": "indented text"
+  },
+  {
+    "scope": "line",
+    "text": "|  indented",
+    "expected": "indented"
+  },
+  {
+    "scope": "line",
+    "text": "a\r\nb|\r\nc",
+    "expected": "b"
+  },
+  {
+    "scope": "line",
+    "text": "👍 one\ntwo| 👍",
+    "expected": "two 👍"
+  },
+  {
+    "scope": "line",
+    "text": "\n\n|",
+    "expected": null
+  },
+  {
+    "scope": "paragraph",
+    "text": "P one a\nP one b|\n\nP two",
+    "expected": "P one a\nP one b"
+  },
+  {
+    "scope": "paragraph",
+    "text": "P one\n\nP two|",
+    "expected": "P two"
+  },
+  {
+    "scope": "paragraph",
+    "text": "P one\n\n|\n\nP two",
+    "expected": "P one"
+  },
+  {
+    "scope": "paragraph",
+    "text": "a\r\nb|\r\n\r\nc",
+    "expected": "a\r\nb"
+  },
+  {
+    "scope": "paragraph",
+    "text": "First|\n   \nSecond",
+    "expected": "First"
+  },
+  {
+    "scope": "wholeText",
+    "text": "  All |of it.\n\nMore ",
+    "expected": "  All of it.\n\nMore "
+  }
+]

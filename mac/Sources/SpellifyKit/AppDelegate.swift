@@ -7,6 +7,7 @@ import SpellifyCore
 @MainActor
 public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let aiKey = "useOnDeviceAI"
+    private static let scopeKey = "checkScope"
     /// Records what happened after the shortcut, never any text. Read it in Console.
     private static let log = Logger(subsystem: "app.spellify.mac", category: "shortcut")
 
@@ -21,6 +22,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
     private var busy = false
     private var keyMonitor: Any?
     private var aiItem: NSMenuItem!
+    private var scopeMenu: NSMenu!
+    /// What the open window is checking.
+    private var current: Capture?
     private var loginItem: NSMenuItem!
     private var permissionItem: NSMenuItem!
 
@@ -106,7 +110,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
         Task {
             defer { busy = false }
             do {
-                let capture = try await session.capture()
+                let capture = try await session.capture(checking: Self.defaultScope)
                 Self.log.notice("read \(capture.text.utf16.count, privacy: .public) characters from \(capture.app.bundleIdentifier, privacy: .public)")
                 dictionary.load()
                 showSuggestions(for: capture, issues: engine.check(capture.text, startsSentence: capture.startsSentence))
@@ -122,7 +126,12 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
     }
 
     private func showSuggestions(for capture: Capture, issues: [Issue]) {
-        let controller = SuggestionWindowController(text: capture.text, issues: issues)
+        current = capture
+        let controller = SuggestionWindowController(text: capture.text, issues: issues,
+                                                    checking: capture.canChangeScope ? Self.defaultScope : nil)
+        controller.onChangeScope = { [weak self, weak controller] scope in
+            if let self, let controller { self.change(controller, to: scope) }
+        }
         controller.onAddWord = { [weak self] word in
             do { try self?.dictionary.add(word) } catch {
                 self?.show(title: "The word could not be saved", message: error.localizedDescription)
@@ -131,11 +140,14 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
         controller.onShowWordList = { [weak self] in self?.wordList.present() }
         controller.onCancel = { [weak self] in
             self?.suggestions = nil
+            self?.current = nil
             Task { _ = await self?.desktop.activate(capture.app) }
         }
         controller.onAccept = { [weak self] text in
             self?.suggestions = nil
-            self?.apply(text, to: capture)
+            let checked = self?.current ?? capture
+            self?.current = nil
+            self?.apply(text, to: checked)
         }
         suggestions = controller
         controller.present()
@@ -148,13 +160,31 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
         offerRewrites(for: capture.text, in: controller)
     }
 
+    /// What to check when nothing is selected, as chosen in the menu.
+    private static var defaultScope: CheckScope {
+        UserDefaults.standard.string(forKey: scopeKey).flatMap(CheckScope.init(rawValue:)) ?? .wholeText
+    }
+
+    private func change(_ controller: SuggestionWindowController, to scope: CheckScope) {
+        guard let capture = current, let engine else { return }
+        do {
+            let next = try session.narrow(capture, to: scope)
+            current = next
+            controller.load(text: next.text, issues: engine.check(next.text, startsSentence: next.startsSentence),
+                            checking: scope)
+            offerRewrites(for: next.text, in: controller)
+        } catch {
+            controller.rejectScope((error as? CaptureError)?.message ?? error.localizedDescription)
+        }
+    }
+
     private func offerRewrites(for text: String, in controller: SuggestionWindowController) {
         guard UserDefaults.standard.bool(forKey: Self.aiKey), AIProofreader.isAvailable else { return }
         Task { [weak controller] in
             for style in AIProofreader.Style.allCases {
                 guard controller?.window?.isVisible == true else { return }
                 if let result = await AIProofreader.rewrite(text, style: style) {
-                    controller?.addVersion(title: style.title, text: result)
+                    controller?.addVersion(title: style.title, text: result, for: text)
                 }
             }
         }
@@ -207,6 +237,15 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
         hint.isEnabled = false
         menu.addItem(hint)
         menu.addItem(.separator())
+        let scopeItem = NSMenuItem(title: "Check When Nothing Is Selected", action: nil, keyEquivalent: "")
+        scopeMenu = NSMenu(title: scopeItem.title)
+        for scope in CheckScope.allCases {
+            let choice = item(scope.title, #selector(chooseDefaultScope(_:)))
+            choice.representedObject = scope.rawValue
+            scopeMenu.addItem(choice)
+        }
+        scopeItem.submenu = scopeMenu
+        menu.addItem(scopeItem)
         menu.addItem(item("My Word List…", #selector(showWordList(_:))))
         aiItem = item("On-Device AI Rewrites", #selector(toggleAI(_:)))
         menu.addItem(aiItem)
@@ -235,6 +274,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
             aiItem.title = "On-Device AI Rewrites (not available on this Mac)"
             aiItem.state = .off
         }
+        for choice in scopeMenu.items {
+            choice.state = choice.representedObject as? String == Self.defaultScope.rawValue ? .on : .off
+        }
         loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
         permissionItem.isHidden = MacDesktop.hasAccessibilityPermission
     }
@@ -256,6 +298,10 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
     }
 
     @objc private func showWordList(_ sender: Any?) { wordList.present() }
+
+    @objc private func chooseDefaultScope(_ sender: NSMenuItem) {
+        UserDefaults.standard.set(sender.representedObject, forKey: Self.scopeKey)
+    }
 
     @objc private func toggleAI(_ sender: Any?) {
         UserDefaults.standard.set(!UserDefaults.standard.bool(forKey: Self.aiKey), forKey: Self.aiKey)
