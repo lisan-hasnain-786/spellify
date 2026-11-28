@@ -10,6 +10,10 @@ A spelling, grammar and word-choice checker that only appears when you ask for i
 | Grammar and confused words | Built-in rules, plus macOS grammar checking | Built-in rules |
 | Whole-text rewrites | Apple's on-device model, where available | Not available |
 
+## Download
+
+Ready-made builds for both systems are on the [Releases page](https://github.com/raja-763/spellify/releases). The repository is private, so sign in to GitHub with an account that has access.
+
 ## Privacy
 
 - Your text is checked on your own computer. Spellify makes no network connections.
@@ -25,7 +29,14 @@ A spelling, grammar and word-choice checker that only appears when you ask for i
 - Xcode or its command line tools, with Swift 5.10 or later, to build. Tested with Xcode 27.2 on macOS 27.2.
 - The on-device rewrites also need an Xcode that includes Apple's Foundation Models framework (Xcode 26 or later), and macOS 26 or later with Apple Intelligence switched on. Everything else works without them.
 
-### Install
+### Install a release
+
+1. From the latest release, download the `mac.zip` file, open it, and move **Spellify** to your Applications folder.
+2. Open Spellify. The release is not notarized by Apple, so macOS blocks it the first time.
+3. Open System Settings, then Privacy & Security, find the message about Spellify, and choose **Open Anyway**.
+4. Grant the permission described below.
+
+### Build and install from source
 
 In Terminal, from the folder containing this file:
 
@@ -83,12 +94,10 @@ Note: while Spellify is running, Option+S no longer types "ß".
 
 Option 1, download the built app:
 
-1. Sign in to GitHub and open this repository's **Actions** tab.
-2. Open the latest successful run of the **Windows** workflow.
-3. Under Artifacts, download **Spellify-windows-x64** and extract `Spellify.exe`.
-4. Move it somewhere permanent, then run it.
+1. From the latest release, download the `windows-x64.zip` file and extract `Spellify.exe`.
+2. Move it somewhere permanent, then run it.
 
-The app is not code signed, so Windows SmartScreen may warn you the first time. Choose "More info", then "Run anyway", if you trust this build. GitHub deletes workflow artifacts after a retention period (90 days by default); run the workflow again to get a new one.
+The app is not code signed, so Windows SmartScreen may warn you the first time. Choose "More info", then "Run anyway", if you trust this build.
 
 Option 2, build it yourself with the [.NET 10 SDK](https://dotnet.microsoft.com/download):
 
