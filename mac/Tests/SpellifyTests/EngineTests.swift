@@ -131,6 +131,19 @@ final class PersonalDictionaryTests: XCTestCase {
         try second.remove("ZORBLAT")
         XCTAssertEqual(PersonalDictionary(fileURL: url).words, ["apple"])
     }
+
+    func testAListThatCannotBeReadIsKept() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent("words.txt"), bytes = Data([0xFF, 0xFE, 0x41, 0xD8])
+        try bytes.write(to: url)
+        let dictionary = PersonalDictionary(fileURL: url)
+        XCTAssertTrue(try dictionary.add("apple"))
+        let kept = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+            .first { $0.lastPathComponent.hasPrefix("words-unreadable") }
+        XCTAssertEqual(try Data(contentsOf: XCTUnwrap(kept)), bytes)
+    }
 }
 
 @MainActor

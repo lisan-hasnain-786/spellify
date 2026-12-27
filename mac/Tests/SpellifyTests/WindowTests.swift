@@ -158,7 +158,7 @@ final class SuggestionWindowTests: XCTestCase {
         var added: [String] = []
         let controller = makeController()
         defer { controller.window?.orderOut(nil) }
-        controller.onAddWord = { added.append($0) }
+        controller.onAddWord = { added.append($0); return true }
         controller.table.selectRowIndexes([1], byExtendingSelection: false)
         controller.addWord(nil)
         XCTAssertEqual(added, ["teh"])
@@ -192,6 +192,33 @@ final class WordListWindowTests: XCTestCase {
         controller.table.selectRowIndexes([0], byExtendingSelection: false)
         controller.table.onDelete?()
         XCTAssertEqual(dictionary.words, [])
+    }
+
+    func testAWordThatCannotBeSavedIsNotReportedAsAdded() {
+        _ = NSApplication.shared
+        let controller = SuggestionWindowController(text: "teh", issues: [
+            Issue(range: NSRange(location: 0, length: 3), original: "teh", suggestions: ["the"],
+                  category: "Spelling", message: "", source: .spelling),
+        ])
+        controller.onAddWord = { _ in false }
+        controller.addWord(nil)
+        XCTAssertEqual(controller.issues.count, 1)
+        controller.onAddWord = { _ in true }
+        controller.addWord(nil)
+        XCTAssertTrue(controller.issues.isEmpty)
+    }
+
+    /// Closing the list gives the keyboard back only when no other window is left.
+    func testTheListKnowsWhetherItIsTheLastWindow() throws {
+        _ = NSApplication.shared
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let list = WordListWindowController(dictionary: PersonalDictionary(fileURL: url))
+        list.window?.orderFrontRegardless()
+        XCTAssertTrue(WordListWindowController.isLastWindow(list.window))
+        let other = SuggestionWindowController(text: "a", issues: [])
+        other.window?.orderFrontRegardless()
+        defer { other.window?.orderOut(nil); list.window?.orderOut(nil) }
+        XCTAssertFalse(WordListWindowController.isLastWindow(list.window))
     }
 }
 

@@ -1,0 +1,19 @@
+name: Mac
+
+# Tests every pull request that changes the Mac app. Publishes nothing.
+on:
+  pull_request:
+    paths: [ "mac/**", "shared/**", ".github/workflows/mac.yml" ]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: swift test --package-path mac
+      - name: Build the app
+        run: SIGN_IDENTITY=- ./mac/build.sh

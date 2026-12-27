@@ -3,7 +3,7 @@ import SpellifyCore
 
 /// View and edit the personal word list.
 @MainActor
-public final class WordListWindowController: NSWindowController, NSTableViewDataSource, NSTableViewDelegate {
+public final class WordListWindowController: NSWindowController, NSWindowDelegate, NSTableViewDataSource, NSTableViewDelegate {
     private let dictionary: PersonalDictionary
     let table: KeyTableView = Layout.table(label: "My words")
     let input = NSTextField()
@@ -24,6 +24,7 @@ public final class WordListWindowController: NSWindowController, NSTableViewData
         window.minSize = NSSize(width: 320, height: 340)
         super.init(window: window)
 
+        window.delegate = self
         table.dataSource = self
         table.delegate = self
         table.onDelete = { [weak self] in self?.remove(nil) }
@@ -98,6 +99,16 @@ public final class WordListWindowController: NSWindowController, NSTableViewData
         } catch {
             show(error)
         }
+    }
+
+    /// Opened from the menu bar, there is no other window to go back to,
+    /// so give the keyboard back to the app the user came from.
+    public func windowWillClose(_ notification: Notification) {
+        if Self.isLastWindow(window) { NSApp.hide(nil) }
+    }
+
+    static func isLastWindow(_ closing: NSWindow?) -> Bool {
+        !NSApp.windows.contains { $0 !== closing && $0.isVisible && $0.canBecomeKey }
     }
 
     @objc private func done(_ sender: Any?) { window?.close() }

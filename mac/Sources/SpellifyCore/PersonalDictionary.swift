@@ -27,7 +27,14 @@ public final class PersonalDictionary {
     }
 
     public func load() {
-        guard let content = try? String(contentsOf: fileURL, encoding: .utf8) else { words = []; return }
+        guard let content = try? String(contentsOf: fileURL, encoding: .utf8) else {
+            words = []
+            // The next added word writes this file again, so keep a list that can't be read.
+            let kept = fileURL.deletingLastPathComponent()
+                .appendingPathComponent("words-unreadable-\(Int(Date().timeIntervalSince1970)).txt")
+            if FileManager.default.fileExists(atPath: fileURL.path) { try? FileManager.default.moveItem(at: fileURL, to: kept) }
+            return
+        }
         words = []
         for line in content.split(whereSeparator: \.isNewline) { insert(String(line)) }
     }
