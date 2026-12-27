@@ -134,6 +134,13 @@ public final class SuggestionWindowController: NSWindowController, NSWindowDeleg
         window.makeKeyAndOrderFront(nil)
         window.makeFirstResponder(issues.isEmpty ? textView : table)
         Layout.announce(summary.stringValue)
+        // VoiceOver stops at the outside of a list that has the keyboard before the window is ready:
+        // it reads no suggestion, and stays silent on the arrow keys. Moving in again reads the row.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            guard let self, NSWorkspace.shared.isVoiceOverEnabled, self.window?.firstResponder === self.table else { return }
+            self.window?.makeFirstResponder(nil)
+            self.window?.makeFirstResponder(self.table)
+        }
     }
 
     /// Replaces what is being checked, after the user picks another part of the text.
