@@ -2,11 +2,14 @@
 # Builds dist/Spellify.app.
 # Signs with your first code signing identity if you have one, so that macOS keeps the
 # Accessibility permission when you rebuild. Set SIGN_IDENTITY to choose, or "-" for ad hoc.
+# Set UNIVERSAL=1 to build for Apple silicon and Intel.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-swift build -c release
-binary="$(swift build -c release --show-bin-path)/Spellify"
+flags=(-c release)
+[ "${UNIVERSAL:-}" = 1 ] && flags+=(--arch arm64 --arch x86_64)
+swift build "${flags[@]}"
+binary="$(swift build "${flags[@]}" --show-bin-path)/Spellify"
 
 # Assemble and sign in a temporary folder: synced folders such as Desktop add
 # file attributes that codesign rejects.

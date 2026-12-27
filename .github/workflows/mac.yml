@@ -1,0 +1,27 @@
+name: Mac
+
+# Tests every pull request that changes the Mac app. Publishes nothing.
+on:
+  pull_request:
+    paths: [ "mac/**", "shared/**", ".github/workflows/mac.yml" ]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: swift test --package-path mac
+      - name: Build the app
+        run: |
+          UNIVERSAL=1 SIGN_IDENTITY=- ./mac/build.sh
+          lipo mac/dist/Spellify.app/Contents/MacOS/Spellify -verify_arch arm64 x86_64
+      - name: Open it
+        run: |
+          open -n mac/dist/Spellify.app
+          sleep 10
+          pgrep -x Spellify
+          pkill -x Spellify

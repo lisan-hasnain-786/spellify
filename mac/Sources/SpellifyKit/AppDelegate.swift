@@ -133,8 +133,12 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
             if let self, let controller { self.change(controller, to: scope) }
         }
         controller.onAddWord = { [weak self] word in
-            do { try self?.dictionary.add(word) } catch {
+            do {
+                try self?.dictionary.add(word)
+                return true
+            } catch {
                 self?.show(title: "The word could not be saved", message: error.localizedDescription)
+                return false
             }
         }
         controller.onShowWordList = { [weak self] in self?.wordList.present() }
@@ -340,5 +344,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
         alert.informativeText = message
         NSApp.activate()
         alert.runModal()
+        // Nothing else is open: give the keyboard back to the app the user came from.
+        if WordListWindowController.isLastWindow(alert.window) { NSApp.hide(nil) }
     }
 }

@@ -8,7 +8,8 @@ public final class SuggestionWindowController: NSWindowController, NSWindowDeleg
 
     public var onAccept: ((String) -> Void)?
     public var onCancel: (() -> Void)?
-    public var onAddWord: ((String) -> Void)?
+    /// Returns false if the word could not be saved.
+    public var onAddWord: ((String) -> Bool)?
     public var onShowWordList: (() -> Void)?
     /// Called when the user picks another part of the text in the "Check" menu.
     public var onChangeScope: ((CheckScope) -> Void)?
@@ -301,7 +302,7 @@ public final class SuggestionWindowController: NSWindowController, NSWindowDeleg
         let row = table.selectedRow
         guard issues.indices.contains(row), addButton.isEnabled else { return }
         let word = issues[row].original
-        onAddWord?(word)
+        guard onAddWord?(word) != false else { return }
         removeIssues(matching: word)
         Layout.announce("Added \(word) to your list. \(summary.stringValue)")
     }
