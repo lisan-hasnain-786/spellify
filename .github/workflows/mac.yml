@@ -16,4 +16,21 @@ jobs:
       - uses: actions/checkout@v5
       - run: swift test --package-path mac
       - name: Build the app
-        run: SIGN_IDENTITY=- ./mac/build.sh
+        run: |
+          UNIVERSAL=1 SIGN_IDENTITY=- ./mac/build.sh
+          lipo mac/dist/Spellify.app/Contents/MacOS/Spellify -verify_arch arm64 x86_64
+      - name: Open it
+        run: |
+          open -n mac/dist/Spellify.app
+          sleep 10
+          pgrep -x Spellify
+          pkill -x Spellify
+      - name: Zip it
+        run: |
+          version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' mac/Info.plist)"
+          mkdir zip
+          ditto -c -k --norsrc --noextattr --keepParent mac/dist/Spellify.app "zip/Spellify-$version-mac.zip"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: mac
+          path: zip
