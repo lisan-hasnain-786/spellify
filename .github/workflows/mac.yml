@@ -25,12 +25,3 @@ jobs:
           sleep 10
           pgrep -x Spellify
           pkill -x Spellify
-      - name: Zip it
-        run: |
-          version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' mac/Info.plist)"
-          mkdir zip
-          ditto -c -k --norsrc --noextattr --keepParent mac/dist/Spellify.app "zip/Spellify-$version-mac.zip"
-      - uses: actions/upload-artifact@v6
-        with:
-          name: mac
-          path: zip
