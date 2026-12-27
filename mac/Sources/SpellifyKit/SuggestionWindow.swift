@@ -130,7 +130,7 @@ public final class SuggestionWindowController: NSWindowController, NSWindowDeleg
     public func present() {
         guard let window else { return }
         window.center()
-        NSApp.activate()
+        NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
         window.makeFirstResponder(issues.isEmpty ? textView : table)
         Layout.announce(summary.stringValue)
