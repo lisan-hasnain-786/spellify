@@ -56,7 +56,7 @@ public final class WordListWindowController: NSWindowController, NSWindowDelegat
         dictionary.load()
         reload()
         window?.center()
-        NSApp.activate()
+        NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
         window?.makeFirstResponder(input)
     }

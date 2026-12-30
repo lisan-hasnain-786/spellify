@@ -99,7 +99,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
     private func summon() {
         if let open = suggestions {
             open.window?.makeKeyAndOrderFront(nil)
-            NSApp.activate()
+            NSApp.activate(ignoringOtherApps: true)
             return
         }
         guard !busy, let engine else { Self.log.notice("shortcut ignored: busy or not ready"); return }
@@ -210,7 +210,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
                 alert.informativeText = message
                 alert.addButton(withTitle: "Copy Corrected Text")
                 alert.addButton(withTitle: "Close")
-                NSApp.activate()
+                NSApp.activate(ignoringOtherApps: true)
                 if alert.runModal() == .alertFirstButtonReturn {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(text, forType: .string)
@@ -331,7 +331,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
         alert.informativeText = "To read and correct text in other apps, switch Spellify on in System Settings, Privacy & Security, Accessibility. On macOS 27 that list is called Device Control and Data Access. Then press Control+Command+Shift+S again."
         alert.addButton(withTitle: "Open Accessibility Settings")
         alert.addButton(withTitle: "Cancel")
-        NSApp.activate()
+        NSApp.activate(ignoringOtherApps: true)
         if alert.runModal() == .alertFirstButtonReturn {
             MacDesktop.requestAccessibilityPermission()
             MacDesktop.openAccessibilitySettings()
@@ -342,7 +342,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate 
         let alert = NSAlert()
         alert.messageText = title
         alert.informativeText = message
-        NSApp.activate()
+        NSApp.activate(ignoringOtherApps: true)
         alert.runModal()
         // Nothing else is open: give the keyboard back to the app the user came from.
         if WordListWindowController.isLastWindow(alert.window) { NSApp.hide(nil) }
